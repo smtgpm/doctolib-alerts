@@ -107,12 +107,12 @@ public final class MainActivity extends Activity {
 
         // Navy band with a search field, as on Doctolib's home screen.
         LinearLayout band = Ui.band(this);
-        TextView headline = Ui.title(this, "Soyez prévenu dès qu'un créneau se libère");
+        TextView headline = Ui.title(this, getString(R.string.headline));
         headline.setTextColor(0xFFFFFFFF);
         headline.setTextSize(20);
         headline.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 12));
         band.addView(headline);
-        TextView search = Ui.text(this, "🔍  Spécialité, praticien…");
+        TextView search = Ui.text(this, getString(R.string.search_hint));
         search.setTextColor(0xFF7A8A9C);
         search.setTextSize(16);
         search.setBackground(Ui.ripple(this, Ui.rounded(this, 0xFFFFFFFF, 8), 8));
@@ -130,10 +130,10 @@ public final class MainActivity extends Activity {
         body.addView(setup);
 
         LinearLayout header = Ui.row(this);
-        header.addView(Ui.section(this, "Mes alertes"), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        header.addView(Ui.small(this, "Tout vérifier", v -> {
+        header.addView(Ui.section(this, getString(R.string.my_alerts)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(Ui.small(this, getString(R.string.check_all), v -> {
             CheckJobService.runNow(this);
-            checking.setText("Vérification demandée…");
+            checking.setText(R.string.check_requested);
             checking.setVisibility(View.VISIBLE);
         }));
         body.addView(header);
@@ -142,18 +142,17 @@ public final class MainActivity extends Activity {
 
         list = Ui.column(this);
         body.addView(list);
-        body.addView(Ui.button(this, "+ Nouvelle alerte", v -> startActivity(new Intent(this, SearchActivity.class))));
+        body.addView(Ui.button(this, getString(R.string.new_alert), v -> startActivity(new Intent(this, SearchActivity.class))));
 
-        body.addView(Ui.section(this, "Réglages"));
+        body.addView(Ui.section(this, getString(R.string.settings)));
         LinearLayout settings = Ui.card(this);
         LinearLayout intervalRow = Ui.row(this);
-        intervalRow.addView(Ui.text(this, "Vérifier toutes les"), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        intervalRow.addView(Ui.text(this, getString(R.string.check_every)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         interval = Ui.small(this, "", v -> chooseInterval());
         showInterval();
         intervalRow.addView(interval);
         settings.addView(intervalRow);
-        settings.addView(Ui.hint(this, "Android peut retarder les vérifications quand le téléphone est en veille. "
-                + "Les recherches passent par l'app Doctolib."));
+        settings.addView(Ui.hint(this, getString(R.string.settings_hint)));
         body.addView(settings);
 
         setContentView(scroll);
@@ -161,16 +160,14 @@ public final class MainActivity extends Activity {
 
     private void refresh() {
         refreshSetup();
-        checking.setText(CheckJobService.running ? "Vérification en cours…" : "");
+        checking.setText(CheckJobService.running ? getString(R.string.checking) : "");
         checking.setVisibility(CheckJobService.running ? View.VISIBLE : View.GONE);
         list.removeAllViews();
         List<Alert> alerts = store.load();
         if (alerts.isEmpty()) {
             LinearLayout empty = Ui.card(this);
-            empty.addView(Ui.title(this, "Aucune alerte"));
-            empty.addView(Ui.hint(this, "Une alerte regroupe des praticiens et une période : "
-                    + "vous êtes prévenu dès que l'un d'eux a un créneau libre dans cette période. "
-                    + "Vous pouvez aussi utiliser « Partager » sur une fiche dans Doctolib."));
+            empty.addView(Ui.title(this, getString(R.string.no_alerts)));
+            empty.addView(Ui.hint(this, getString(R.string.no_alerts_hint)));
             list.addView(empty);
         }
         for (Alert alert : alerts) list.addView(row(alert));
@@ -180,23 +177,21 @@ public final class MainActivity extends Activity {
     private void refreshSetup() {
         setup.removeAllViews();
         if (!DoctolibClient.isDoctolibInstalled(this)) {
-            problem("Doctolib n'est pas installé. Installez la version patchée avec « Availability service ».", null, null);
+            problem(getString(R.string.problem_not_installed), null, null);
         } else if (!DoctolibClient.hasService(this)) {
-            problem("Le Doctolib installé n'est pas patché avec « Availability service » : repatchez-le.", null, null);
+            problem(getString(R.string.problem_not_patched), null, null);
         }
         if (DoctolibClient.isDoctolibInstalled(this) && !getSystemService(PowerManager.class)
                 .isIgnoringBatteryOptimizations(DoctolibClient.DOCTOLIB_PACKAGE)) {
-            problem("Doctolib fait les recherches : en veille, Android lui coupe le réseau. "
-                    + "Touchez le texte « Utilisation en arrière-plan » (pas l'interrupteur), "
-                    + "puis choisissez « Sans restriction ».", "Ouvrir", v -> openDoctolibBattery());
+            problem(getString(R.string.problem_doctolib_battery), getString(R.string.action_open), v -> openDoctolibBattery());
         }
         if (!getSystemService(NotificationManager.class).areNotificationsEnabled()) {
-            problem("Les notifications sont désactivées : vous ne serez pas prévenu.", "Autoriser", v ->
+            problem(getString(R.string.problem_notifications), getString(R.string.action_allow), v ->
                     startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
         }
         if (!getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) {
-            problem("L'optimisation de batterie peut espacer les vérifications.", "Désactiver", v ->
+            problem(getString(R.string.problem_battery), getString(R.string.action_disable), v ->
                     startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                             Uri.parse("package:" + getPackageName()))));
         }
@@ -216,7 +211,7 @@ public final class MainActivity extends Activity {
     static String formatInterval(int minutes) {
         if (minutes < 60) return minutes + " min";
         if (minutes % 60 == 0) return minutes / 60 + " h";
-        return minutes / 60 + " h " + String.format(java.util.Locale.FRANCE, "%02d", minutes % 60);
+        return minutes / 60 + " h " + String.format(java.util.Locale.ROOT, "%02d", minutes % 60);
     }
 
     private void showInterval() {
@@ -239,15 +234,15 @@ public final class MainActivity extends Activity {
             if (INTERVALS[i] == current) checked = i;
         }
         labels[INTERVALS.length] = checked == INTERVALS.length
-                ? "Personnalisé (" + formatInterval(current) + ")…" : "Personnalisé…";
+                ? getString(R.string.interval_custom_current, formatInterval(current)) : getString(R.string.interval_custom);
         new AlertDialog.Builder(this)
-                .setTitle("Vérifier toutes les")
+                .setTitle(R.string.check_every)
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
                     d.dismiss();
                     if (which < INTERVALS.length) setInterval(INTERVALS[which]);
                     else customInterval();
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
@@ -265,22 +260,21 @@ public final class MainActivity extends Activity {
         unit.setOrientation(RadioGroup.HORIZONTAL);
         RadioButton minutes = new RadioButton(this);
         minutes.setId(View.generateViewId());
-        minutes.setText("minutes");
+        minutes.setText(R.string.unit_minutes);
         RadioButton hours = new RadioButton(this);
         hours.setId(View.generateViewId());
-        hours.setText("heures");
+        hours.setText(R.string.unit_hours);
         unit.addView(minutes);
         unit.addView(hours);
         (inHours ? hours : minutes).setChecked(true);
         unit.setPadding(Ui.dp(this, 12), 0, 0, 0);
         row.addView(unit);
         layout.addView(row);
-        layout.addView(Ui.hint(this, "Minimum " + MIN_INTERVAL + " min (limite d'Android). "
-                + "Plus c'est fréquent, plus ça consomme de batterie."));
+        layout.addView(Ui.hint(this, getString(R.string.interval_custom_hint, MIN_INTERVAL)));
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Intervalle personnalisé")
+                .setTitle(R.string.interval_custom_title)
                 .setView(layout)
-                .setPositiveButton("OK", (d, w) -> {
+                .setPositiveButton(R.string.ok, (d, w) -> {
                     int n;
                     try {
                         n = Integer.parseInt(value.getText().toString().trim());
@@ -289,12 +283,12 @@ public final class MainActivity extends Activity {
                     }
                     int total = hours.isChecked() ? n * 60 : n;
                     if (total < MIN_INTERVAL) {
-                        Ui.toast(this, "Minimum " + MIN_INTERVAL + " min : intervalle mis à " + MIN_INTERVAL + " min");
+                        Ui.toast(this, getString(R.string.interval_min_toast, MIN_INTERVAL));
                         total = MIN_INTERVAL;
                     }
                     setInterval(Math.min(total, 7 * 24 * 60));
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .create();
         dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         dialog.show();
@@ -331,8 +325,8 @@ public final class MainActivity extends Activity {
         top.addView(enabled);
         card.addView(top);
 
-        card.addView(Ui.hint(this, alert.practitioners.size()
-                + (alert.practitioners.size() > 1 ? " praticiens · " : " praticien · ") + alert.periodText()));
+        card.addView(Ui.hint(this, getResources().getQuantityString(R.plurals.practitioners_count,
+                alert.practitioners.size(), alert.practitioners.size()) + " · " + alert.periodText(this)));
 
         OffsetDateTime first = null;
         if (alert.enabled && !alert.isExpired()) {
@@ -345,14 +339,16 @@ public final class MainActivity extends Activity {
             }
         }
         if (first != null) {
-            card.addView(Ui.slot(this, "Créneau dès le " + first.format(Checker.DAY)));
+            card.addView(Ui.slot(this, getString(R.string.slot_from, first.format(Checker.day()))));
         }
         String status = null;
-        if (!alert.enabled) status = "En pause";
-        else if (alert.isExpired()) status = "Période passée : plus vérifiée";
-        else if (alert.lastCheck > 0) status = (first == null ? alert.lastResult + " · " : "Vérifiée ")
-                + DateUtils.getRelativeTimeSpanString(alert.lastCheck);
-        else status = "Pas encore vérifiée";
+        if (!alert.enabled) status = getString(R.string.paused);
+        else if (alert.isExpired()) status = getString(R.string.expired);
+        else if (alert.lastCheck > 0) {
+            CharSequence ago = DateUtils.getRelativeTimeSpanString(alert.lastCheck);
+            status = first == null ? alert.lastResult + " · " + ago : getString(R.string.checked_ago, ago);
+        }
+        else status = getString(R.string.not_checked_yet);
         TextView details = Ui.hint(this, status);
         details.setPadding(0, Ui.dp(this, 6), 0, 0);
         card.addView(details);
@@ -379,10 +375,10 @@ public final class MainActivity extends Activity {
     private void chooseAlert(Alert.Practitioner practitioner) {
         List<Alert> alerts = store.load();
         String[] names = new String[alerts.size() + 1];
-        names[0] = "+ Nouvelle alerte";
+        names[0] = getString(R.string.new_alert);
         for (int i = 0; i < alerts.size(); i++) names[i + 1] = alerts.get(i).name;
         new AlertDialog.Builder(this)
-                .setTitle("Surveiller " + practitioner.name + " dans")
+                .setTitle(getString(R.string.watch_in, practitioner.name))
                 .setItems(names, (d, which) -> {
                     if (which == 0) {
                         Alert alert = new Alert();
@@ -400,11 +396,11 @@ public final class MainActivity extends Activity {
                         store.put(alert);
                         CheckJobService.runNow(this);
                     } else {
-                        Ui.toast(this, "Déjà dans cette alerte");
+                        Ui.toast(this, getString(R.string.already_in_alert));
                     }
                     open(alert.id);
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 

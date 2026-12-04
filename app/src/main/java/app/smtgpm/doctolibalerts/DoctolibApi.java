@@ -181,7 +181,10 @@ final class DoctolibApi {
     /** A suggestion of the search field: a specialty (slug) or a profile (link). */
     static final class Suggestion {
         String name;
+        /** For practitioners: specialty and city. */
         String detail;
+        /** A specialty (else a free search term), when there is a slug. */
+        boolean specialty;
         /** Specialty slug, for a search around a place. */
         String slug;
         /** Profile path, for a single practitioner or practice. */
@@ -199,7 +202,7 @@ final class DoctolibApi {
             Suggestion s = new Suggestion();
             s.name = e.optString("name");
             s.slug = e.optString("slug");
-            s.detail = "SPECIALITY".equals(e.optString("kind")) ? "Spécialité" : "Recherche";
+            s.specialty = "SPECIALITY".equals(e.optString("kind"));
             if (!s.slug.isEmpty()) list.add(s);
         }
         JSONArray profiles = o.optJSONArray("profiles");
@@ -255,11 +258,11 @@ final class DoctolibApi {
         if (lat != null && lng != null) return new double[]{Double.parseDouble(lat), Double.parseDouble(lng)};
 
         String location = uri.getQueryParameter("location");
-        if (location == null || !path.startsWith("/search?")) throw new IOException("Adresse non localisée par Doctolib");
+        if (location == null || !path.startsWith("/search?")) throw new IOException("Address not located by Doctolib");
         String page = client.get(path).body;
         int at = page.indexOf("\"slug\":\"" + location + "\"");
         Matcher m = GPS_POINT.matcher(page);
-        if (at < 0 || !m.find(at) || m.start() - at > 2000) throw new IOException("Adresse non localisée par Doctolib");
+        if (at < 0 || !m.find(at) || m.start() - at > 2000) throw new IOException("Address not located by Doctolib");
         return new double[]{Double.parseDouble(m.group(1)), Double.parseDouble(m.group(2))};
     }
 

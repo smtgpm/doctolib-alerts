@@ -22,7 +22,10 @@ final class Alert {
     static final String MODE_BEFORE = "before";
     static final String MODE_BETWEEN = "between";
 
-    static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE);
+    /** Dates of the period, in the phone's language. */
+    static DateTimeFormatter date() {
+        return DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault());
+    }
 
     String id = UUID.randomUUID().toString();
     String name;
@@ -111,15 +114,15 @@ final class Alert {
         return !MODE_DAYS.equals(mode) && to != null && to.isBefore(LocalDate.now());
     }
 
-    String periodText() {
+    String periodText(Context context) {
         switch (mode) {
             case MODE_BEFORE:
-                return "Créneau d'ici le " + (to == null ? "?" : to.format(DATE));
+                return context.getString(R.string.period_before, to == null ? "?" : to.format(date()));
             case MODE_BETWEEN:
-                return "Créneau entre le " + (from == null ? "?" : from.format(DATE))
-                        + " et le " + (to == null ? "?" : to.format(DATE));
+                return context.getString(R.string.period_between, from == null ? "?" : from.format(date()),
+                        to == null ? "?" : to.format(date()));
             default:
-                return "Créneau dans les " + days + " prochains jours";
+                return context.getResources().getQuantityString(R.plurals.period_days, days, days);
         }
     }
 

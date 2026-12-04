@@ -17,9 +17,9 @@ final class Notifier {
     }
 
     static void createChannel(Context context) {
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Créneaux disponibles",
+        NotificationChannel channel = new NotificationChannel(CHANNEL, context.getString(R.string.channel_name),
                 NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Un créneau correspondant à une surveillance est libre");
+        channel.setDescription(context.getString(R.string.channel_description));
         context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
@@ -36,13 +36,13 @@ final class Notifier {
         createChannel(context);
         Checker.Found first = found.get(0);
         String title = found.size() == 1
-                ? "Créneau le " + first.slot.format(Checker.DAY)
-                : found.size() + " praticiens ont un créneau";
+                ? context.getString(R.string.slot_on, first.slot.format(Checker.day()))
+                : context.getResources().getQuantityString(R.plurals.have_slot, found.size(), found.size());
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < Math.min(found.size(), 6); i++) {
             Checker.Found f = found.get(i);
             if (text.length() > 0) text.append('\n');
-            text.append(f.slot.format(Checker.DAY)).append(" — ").append(f.practitioner.name);
+            text.append(f.slot.format(Checker.day())).append(" — ").append(f.practitioner.name);
         }
         if (found.size() > 6) text.append("\n…");
         int id = alert.id.hashCode();
@@ -60,7 +60,7 @@ final class Notifier {
                 .setContentText(text.toString().split("\n")[0])
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open)
-                .addAction(new Notification.Action.Builder(null, "Voir l'alerte", show).build())
+                .addAction(new Notification.Action.Builder(null, context.getString(R.string.view_alert), show).build())
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .build();

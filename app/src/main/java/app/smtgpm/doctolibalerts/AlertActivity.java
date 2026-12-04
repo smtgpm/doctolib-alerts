@@ -105,18 +105,18 @@ public final class AlertActivity extends Activity {
 
         LinearLayout summary = Ui.card(this);
         LinearLayout period = Ui.row(this);
-        TextView periodText = Ui.title(this, alert.periodText());
+        TextView periodText = Ui.title(this, alert.periodText(this));
         period.addView(periodText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        period.addView(Ui.small(this, "Modifier", v -> Ui.editAlert(this, alert, false, () -> {
+        period.addView(Ui.small(this, getString(R.string.edit), v -> Ui.editAlert(this, alert, false, () -> {
             store.put(alert);
             refresh();
             CheckJobService.runNow(this);
         })));
         summary.addView(period);
-        if (alert.isExpired()) summary.addView(Ui.hint(this, "Période passée : plus vérifiée. Modifiez-la pour reprendre."));
+        if (alert.isExpired()) summary.addView(Ui.hint(this, getString(R.string.expired_hint)));
 
         Switch enabled = Ui.toggle(this);
-        enabled.setText("Alerte active");
+        enabled.setText(R.string.alert_active);
         enabled.setTextColor(Ui.TEXT);
         enabled.setTextSize(15);
         enabled.setChecked(alert.enabled);
@@ -133,20 +133,21 @@ public final class AlertActivity extends Activity {
         LinearLayout check = Ui.row(this);
         check.setPadding(0, Ui.dp(this, 4), 0, 0);
         String status;
-        if (CheckJobService.running) status = "Vérification en cours…";
+        if (CheckJobService.running) status = getString(R.string.checking);
         else if (alert.lastCheck > 0) status = alert.lastResult + " ("
                 + DateUtils.getRelativeTimeSpanString(alert.lastCheck) + ")";
-        else status = "Pas encore vérifiée";
+        else status = getString(R.string.not_checked_yet);
         check.addView(Ui.hint(this, status), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        check.addView(Ui.small(this, "Vérifier", v -> {
+        check.addView(Ui.small(this, getString(R.string.check), v -> {
             CheckJobService.runNow(this);
-            Ui.toast(this, "Vérification lancée");
+            Ui.toast(this, getString(R.string.check_started));
         }));
         summary.addView(check);
         content.addView(summary);
 
-        content.addView(Ui.section(this, alert.practitioners.isEmpty() ? "Aucun praticien"
-                : alert.practitioners.size() + (alert.practitioners.size() > 1 ? " praticiens surveillés" : " praticien surveillé")));
+        content.addView(Ui.section(this, alert.practitioners.isEmpty() ? getString(R.string.no_practitioners)
+                : getResources().getQuantityString(R.plurals.practitioners_watched, alert.practitioners.size(),
+                alert.practitioners.size())));
 
         // Those with a slot in the period first, earliest first.
         OffsetDateTime end = alert.end();
@@ -157,20 +158,19 @@ public final class AlertActivity extends Activity {
         }));
         for (Alert.Practitioner p : sorted) content.addView(row(p, end));
 
-        content.addView(Ui.button(this, "+ Rechercher des praticiens", v -> startActivity(
+        content.addView(Ui.button(this, getString(R.string.search_practitioners), v -> startActivity(
                 new Intent(this, SearchActivity.class).putExtra(EXTRA_ID, alert.id))));
-        content.addView(Ui.secondary(this, "+ Ajouter par lien Doctolib", v -> addByLink()));
-        TextView tip = Ui.hint(this, "Astuce : dans Doctolib, « Partager » sur la fiche d'un praticien "
-                + "puis « Alertes Doctolib » l'ajoute aussi.");
+        content.addView(Ui.secondary(this, getString(R.string.add_by_link), v -> addByLink()));
+        TextView tip = Ui.hint(this, getString(R.string.share_tip));
         tip.setPadding(Ui.dp(this, 2), Ui.dp(this, 12), 0, Ui.dp(this, 12));
         content.addView(tip);
-        Button delete = Ui.danger(this, "Supprimer l'alerte", v -> new AlertDialog.Builder(this)
-                .setMessage("Supprimer l'alerte « " + alert.name + " » ?")
-                .setPositiveButton("Supprimer", (d, w) -> {
+        Button delete = Ui.danger(this, getString(R.string.delete_alert), v -> new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.delete_alert_confirm, alert.name))
+                .setPositiveButton(R.string.delete, (d, w) -> {
                     store.remove(alert.id);
                     back();
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show());
         LinearLayout.LayoutParams center = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -197,17 +197,17 @@ public final class AlertActivity extends Activity {
         name.setTextColor(Ui.BLUE);
         info.addView(name);
         if (p.detail != null && !p.detail.isEmpty()) info.addView(Ui.hint(this, p.detail));
-        info.addView(Ui.hint(this, "Motif : " + p.visitMotiveName + (p.telehealth ? " (vidéo)" : "")));
+        info.addView(Ui.hint(this, getString(R.string.motive, p.telehealth ? getString(R.string.motive_video, p.visitMotiveName) : p.visitMotiveName)));
 
         OffsetDateTime slot = slot(p);
         if (p.lastError == null && slot != null && slot.isBefore(end)) {
-            info.addView(Ui.slot(this, "Créneau le " + slot.format(Checker.DAY)));
+            info.addView(Ui.slot(this, getString(R.string.slot_on, slot.format(Checker.day()))));
         } else {
             String state;
-            if (p.lastCheck == 0) state = "Pas encore vérifié";
+            if (p.lastCheck == 0) state = getString(R.string.not_checked_yet);
             else if (p.lastError != null) state = "⚠ " + p.lastError;
-            else if (slot != null) state = "Premier créneau hors période : " + slot.format(Checker.DAY);
-            else state = "Aucun créneau ouvert sur la période";
+            else if (slot != null) state = getString(R.string.first_slot_outside, slot.format(Checker.day()));
+            else state = getString(R.string.no_slot_in_period);
             TextView stateView = Ui.hint(this, state);
             stateView.setPadding(0, Ui.dp(this, 6), 0, 0);
             if (p.lastError != null) stateView.setTextColor(Ui.DANGER);
@@ -220,18 +220,18 @@ public final class AlertActivity extends Activity {
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         actions.setPadding(0, Ui.dp(this, 4), 0, 0);
         if (p.link != null) {
-            actions.addView(Ui.small(this, "Voir dans Doctolib", v -> startActivity(Notifier.openInDoctolib(this, p.link))));
+            actions.addView(Ui.small(this, getString(R.string.view_in_doctolib), v -> startActivity(Notifier.openInDoctolib(this, p.link))));
         }
-        actions.addView(Ui.danger(this, "Retirer", v -> new AlertDialog.Builder(this)
-                .setMessage("Ne plus surveiller " + p.name + " ?")
-                .setPositiveButton("Retirer", (d, w) -> {
+        actions.addView(Ui.danger(this, getString(R.string.remove), v -> new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.stop_watching_confirm, p.name))
+                .setPositiveButton(R.string.remove, (d, w) -> {
                     Alert stored = store.get(alertId);
                     if (stored == null) return;
                     stored.practitioners.removeIf(x -> x.id.equals(p.id));
                     store.put(stored);
                     refresh();
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show()));
         card.addView(actions);
         return card;
@@ -239,23 +239,23 @@ public final class AlertActivity extends Activity {
 
     private void addByLink() {
         LinearLayout layout = Ui.dialogLayout(this);
-        layout.addView(Ui.hint(this, "Collez le lien de la fiche (www.doctolib.fr/…)."));
+        layout.addView(Ui.hint(this, getString(R.string.paste_link_hint)));
         EditText link = Ui.field(this, layout, "https://www.doctolib.fr/…", null, InputType.TYPE_TEXT_VARIATION_URI);
         new AlertDialog.Builder(this)
-                .setTitle("Ajouter par lien")
+                .setTitle(R.string.add_by_link_title)
                 .setView(layout)
-                .setPositiveButton("Suivant", (d, w) -> Ui.practitionerFromLink(this, link.getText().toString(), p -> {
+                .setPositiveButton(R.string.next, (d, w) -> Ui.practitionerFromLink(this, link.getText().toString(), p -> {
                     Alert stored = store.get(alertId);
                     if (stored == null) return;
                     if (!add(stored, p)) {
-                        Ui.toast(this, "Déjà dans cette alerte");
+                        Ui.toast(this, getString(R.string.already_in_alert));
                         return;
                     }
                     store.put(stored);
                     refresh();
                     CheckJobService.runNow(this);
                 }))
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 }

@@ -16,7 +16,10 @@ final class Checker {
     /** Pause between two availability requests, to stay at the pace of someone browsing. */
     private static final long PAUSE_MS = 1500;
 
-    static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM HH:mm", Locale.FRANCE);
+    /** Day and time of a slot, in the phone's language. */
+    static DateTimeFormatter day() {
+        return DateTimeFormatter.ofPattern("EEE d MMM HH:mm", Locale.getDefault());
+    }
 
     /** A practitioner with a free slot in the alert's period. */
     static final class Found {
@@ -86,7 +89,7 @@ final class Checker {
             } catch (Exception e) {
                 // One practitioner failing must not hide the others.
                 Log.w(TAG, "Availabilities of " + p.name + " failed: " + e.getMessage());
-                p.lastError = e.getMessage();
+                p.lastError = DoctolibClient.explain(context, e);
                 failures++;
             }
             Thread.sleep(PAUSE_MS);
@@ -95,17 +98,17 @@ final class Checker {
         alert.lastCheck = System.currentTimeMillis();
 
         if (failures == alert.practitioners.size()) {
-            alert.lastResult = "Erreur : aucune disponibilité n'a pu être lue";
+            alert.lastResult = context.getString(R.string.result_error_all);
             return;
         }
         if (found.isEmpty()) {
-            alert.lastResult = "Aucun créneau dans la période";
+            alert.lastResult = context.getString(R.string.result_none);
         } else {
             Found first = found.get(0);
-            alert.lastResult = found.size() + (found.size() > 1 ? " praticiens ont" : " praticien a")
-                    + " un créneau, le premier " + first.slot.format(DAY) + " (" + first.practitioner.name + ")";
+            alert.lastResult = context.getResources().getQuantityString(R.plurals.result_found, found.size(),
+                    found.size(), first.slot.format(day()), first.practitioner.name);
         }
-        if (failures > 0) alert.lastResult += " — " + failures + " en erreur";
+        if (failures > 0) alert.lastResult = context.getString(R.string.result_with_failures, alert.lastResult, failures);
 
         if (found.isEmpty()) {
             alert.lastNotified = null;

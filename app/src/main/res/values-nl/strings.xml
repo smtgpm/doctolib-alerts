@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Doctolib-meldingen</string>
+
+    <string name="cancel">Annuleren</string>
+    <string name="ok">OK</string>
+    <string name="close">Sluiten</string>
+    <string name="change">Wijzigen</string>
+    <string name="edit">Bewerken</string>
+    <string name="check">Controleren</string>
+    <string name="remove">Verwijderen</string>
+    <string name="delete">Verwijderen</string>
+    <string name="next">Volgende</string>
+    <string name="save">Opslaan</string>
+    <string name="new_alert">+ Nieuwe melding</string>
+    <string name="new_alert_title">Nieuwe melding</string>
+    <string name="already_in_alert">Al in deze melding</string>
+    <string name="search_hint">🔍  Specialisme, zorgverlener…</string>
+    <string name="motive">Reden van bezoek: %1$s</string>
+    <string name="motive_video">%1$s (video)</string>
+    <string name="checking">Bezig met controleren…</string>
+    <string name="not_checked_yet">Nog niet gecontroleerd</string>
+    <string name="expired">Periode voorbij: wordt niet meer gecontroleerd</string>
+    <string name="slot_on">Afspraak op %1$s</string>
+    <plurals name="practitioners_count">
+        <item quantity="one">%d zorgverlener</item>
+        <item quantity="other">%d zorgverleners</item>
+    </plurals>
+
+    <string name="headline">Krijg een melding zodra er een afspraak vrijkomt</string>
+    <string name="my_alerts">Mijn meldingen</string>
+    <string name="check_all">Alles controleren</string>
+    <string name="check_requested">Controle aangevraagd…</string>
+    <string name="settings">Instellingen</string>
+    <string name="check_every">Controleren elke</string>
+    <string name="settings_hint">Android kan controles uitstellen terwijl de telefoon slaapt. De zoekopdrachten gaan via de Doctolib-app.</string>
+    <string name="no_alerts">Geen meldingen</string>
+    <string name="no_alerts_hint">Een melding groepeert zorgverleners en een periode: je krijgt bericht zodra een van hen in die periode een vrije afspraak heeft. Je kunt ook \"Delen\" gebruiken op een profiel in Doctolib.</string>
+    <string name="problem_not_installed">Doctolib is niet geïnstalleerd. Installeer de versie die gepatcht is met \"Availability service\".</string>
+    <string name="problem_not_patched">De geïnstalleerde Doctolib is niet gepatcht met \"Availability service\": patch hem opnieuw.</string>
+    <string name="problem_doctolib_battery">Doctolib voert de zoekopdrachten uit: als de telefoon slaapt, sluit Android zijn netwerk af. Tik op de tekst \"Achtergrondgebruik toestaan\" (niet op de schakelaar) en kies dan \"Onbeperkt\".</string>
+    <string name="problem_notifications">Meldingen staan uit: je krijgt geen bericht.</string>
+    <string name="problem_battery">Batterijoptimalisatie kan de controles minder vaak laten gebeuren.</string>
+    <string name="action_open">Openen</string>
+    <string name="action_allow">Toestaan</string>
+    <string name="action_disable">Uitzetten</string>
+    <string name="interval_custom">Aangepast…</string>
+    <string name="interval_custom_current">Aangepast (%1$s)…</string>
+    <string name="interval_custom_title">Aangepast interval</string>
+    <string name="unit_minutes">minuten</string>
+    <string name="unit_hours">uur</string>
+    <string name="interval_custom_hint">Minimaal %1$d min (limiet van Android). Hoe vaker, hoe meer batterij het gebruikt.</string>
+    <string name="interval_min_toast">Minimaal %1$d min: interval ingesteld op %1$d min</string>
+    <string name="slot_from">Afspraak vanaf %1$s</string>
+    <string name="paused">Gepauzeerd</string>
+    <string name="checked_ago">Gecontroleerd %1$s</string>
+    <string name="watch_in">%1$s volgen in</string>
+
+    <string name="expired_hint">Periode voorbij: wordt niet meer gecontroleerd. Bewerk hem om verder te gaan.</string>
+    <string name="alert_active">Melding actief</string>
+    <string name="check_started">Controle gestart</string>
+    <string name="no_practitioners">Geen zorgverleners</string>
+    <plurals name="practitioners_watched">
+        <item quantity="one">%d gevolgde zorgverlener</item>
+        <item quantity="other">%d gevolgde zorgverleners</item>
+    </plurals>
+    <string name="search_practitioners">+ Zorgverleners zoeken</string>
+    <string name="add_by_link">+ Toevoegen met een Doctolib-link</string>
+    <string name="share_tip">Tip: in Doctolib voegt \"Delen\" op het profiel van een zorgverlener en dan \"Doctolib-meldingen\" hem ook toe.</string>
+    <string name="delete_alert">Melding verwijderen</string>
+    <string name="delete_alert_confirm">De melding \"%1$s\" verwijderen?</string>
+    <string name="first_slot_outside">Eerste afspraak buiten de periode: %1$s</string>
+    <string name="no_slot_in_period">Geen vrije afspraak in de periode</string>
+    <string name="view_in_doctolib">Bekijken in Doctolib</string>
+    <string name="stop_watching_confirm">%1$s niet meer volgen?</string>
+    <string name="paste_link_hint">Plak de link van het profiel (www.doctolib.fr/…).</string>
+    <string name="add_by_link_title">Toevoegen met een link</string>
+
+    <string name="add_to_alert_title">Toevoegen aan \"%1$s\"</string>
+    <string name="where_hint">📍  Waar? Adres, plaats, postcode</string>
+    <string name="what_status_initial">Typ minstens 2 letters en kies dan een suggestie van Doctolib.</string>
+    <string name="where_status_initial">Kies een adres dat Doctolib voorstelt.</string>
+    <string name="results_title">Vink de zorgverleners aan om te volgen</string>
+    <string name="new_patients_only">Alleen wie nieuwe patiënten aanneemt</string>
+    <string name="more_results">Nog 20 resultaten tonen</string>
+    <string name="searching_suggestions">Suggesties zoeken…</string>
+    <string name="no_suggestion">Doctolib heeft geen suggestie voor \"%1$s\".</string>
+    <string name="suggestions_hint">Specialisme: zoeken rond een adres. Zorgverlener: direct toegevoegd.</string>
+    <string name="suggestion_specialty">Specialisme</string>
+    <string name="suggestion_search">Zoekopdracht</string>
+    <string name="searching_address">Adres zoeken…</string>
+    <string name="unknown_address">Adres onbekend bij Doctolib.</string>
+    <string name="pick_address">Kies het adres:</string>
+    <string name="checking_address">Adres controleren…</string>
+    <string name="searching_practitioners">Zorgverleners zoeken…</string>
+    <string name="results_summary">%1$d resultaten bij Doctolib, dichtstbijzijnde eerst (%2$d getoond%3$s). Lang drukken: profiel openen in Doctolib.</string>
+    <string name="hidden_not_bookable">, %1$d zonder online boeken verborgen</string>
+    <string name="new_patients_accepted">Neemt nieuwe patiënten aan</string>
+    <string name="existing_patients_only">Alleen bestaande patiënten</string>
+    <string name="already_in_alert_mark">✓ Al in de melding</string>
+    <string name="no_result_filter">Geen resultaat met dit filter onder de geladen resultaten.</string>
+    <string name="create_alert_with">Melding maken met %1$s</string>
+    <string name="add_to_alert">%1$s toevoegen aan de melding</string>
+    <plurals name="practitioners_added">
+        <item quantity="one">%d zorgverlener toegevoegd</item>
+        <item quantity="other">%d zorgverleners toegevoegd</item>
+    </plurals>
+
+    <string name="no_profile_link">Geen Doctolib-profiellink herkend</string>
+    <string name="reading_profile">Profiel lezen via Doctolib…</string>
+    <string name="no_bookable_motive">Deze zorgverlener heeft geen reden van bezoek die online te boeken is.</string>
+    <string name="motive_title">%1$s — reden van bezoek</string>
+    <plurals name="will_be_watched">
+        <item quantity="one">%d zorgverlener wordt gevolgd.</item>
+        <item quantity="other">%d zorgverleners worden gevolgd.</item>
+    </plurals>
+    <string name="alert_name">Naam van de melding</string>
+    <string name="alert_name_example">Bijv. Huisarts</string>
+    <string name="notify_if_slot">Laat het me weten als er een afspraak is…</string>
+    <string name="mode_days">in de komende dagen</string>
+    <string name="mode_before">vóór een datum</string>
+    <string name="mode_between">tussen twee datums</string>
+    <string name="days_count">Aantal dagen: </string>
+    <string name="from_date">Van %1$s</string>
+    <string name="to_date">Tot %1$s</string>
+    <string name="until_date">Tot %1$s</string>
+    <string name="edit_alert">Melding bewerken</string>
+    <string name="create_alert">Melding maken</string>
+    <string name="default_alert_name">Melding</string>
+
+    <string name="period_before">Afspraak vóór %1$s</string>
+    <string name="period_between">Afspraak tussen %1$s en %2$s</string>
+    <plurals name="period_days">
+        <item quantity="one">Afspraak in de komende 24 uur</item>
+        <item quantity="other">Afspraak in de komende %d dagen</item>
+    </plurals>
+
+    <string name="result_error_all">Fout: geen beschikbaarheid kon worden gelezen</string>
+    <string name="result_none">Geen afspraak in de periode</string>
+    <plurals name="result_found">
+        <item quantity="one">%1$d zorgverlener heeft een afspraak, de eerste op %2$s (%3$s)</item>
+        <item quantity="other">%1$d zorgverleners hebben een afspraak, de eerste op %2$s (%3$s)</item>
+    </plurals>
+    <string name="result_with_failures">%1$s — %2$d met fouten</string>
+    <string name="channel_name">Vrije afspraken</string>
+    <string name="channel_description">Een afspraak die bij een van je meldingen past is vrij</string>
+    <plurals name="have_slot">
+        <item quantity="one">%d zorgverlener heeft een afspraak</item>
+        <item quantity="other">%d zorgverleners hebben een afspraak</item>
+    </plurals>
+    <string name="view_alert">Melding bekijken</string>
+
+    <string name="error_not_installed">Doctolib is niet geïnstalleerd, of niet gepatcht met \"Availability service\".</string>
+    <string name="error_refused">Doctolib weigert deze app: het certificaat staat niet in de patch-optie.</string>
+    <string name="error_old_patch">De geïnstalleerde Doctolib is gepatcht met een oudere versie van de patches: patch hem opnieuw.</string>
+    <string name="error_no_answer">Doctolib antwoordt niet. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="error_http">Doctolib antwoordde met een fout (%1$s).</string>
+    <string name="error_address">Doctolib kon dit adres niet vinden.</string>
+    <string name="error_generic">Mislukt: %1$s</string>
+</resources>

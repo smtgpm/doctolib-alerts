@@ -275,7 +275,7 @@ final class Ui {
         Drawable cross = a.getDrawable(android.R.drawable.ic_menu_close_clear_cancel).mutate();
         cross.setTint(0xFFFFFFFF);
         bar.setHomeAsUpIndicator(cross);
-        bar.setHomeActionContentDescription("Fermer");
+        bar.setHomeActionContentDescription(R.string.close);
     }
 
     /** A text field with a rounded white background, like Doctolib's search fields. */
@@ -327,7 +327,7 @@ final class Ui {
             } catch (Exception e) {
                 android.util.Log.w("DoctolibAlerts", "Request failed", e);
                 MAIN.post(() -> {
-                    if (!a.isFinishing()) toast(a, DoctolibClient.explain(e));
+                    if (!a.isFinishing()) toast(a, DoctolibClient.explain(a, e));
                 });
             }
         });
@@ -346,10 +346,10 @@ final class Ui {
     static void practitionerFromLink(Activity a, String text, Consumer<Alert.Practitioner> done) {
         DoctolibApi.ProfileLink link = DoctolibApi.parseLink(text);
         if (link == null) {
-            toast(a, "Pas de lien de fiche Doctolib reconnu");
+            toast(a, a.getString(R.string.no_profile_link));
             return;
         }
-        Toast.makeText(a, "Lecture de la fiche via Doctolib…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, R.string.reading_profile, Toast.LENGTH_SHORT).show();
         withDoctolib(a, client -> DoctolibApi.practitioner(client, link),
                 practitioner -> chooseMotive(a, link, practitioner, done));
     }
@@ -358,17 +358,17 @@ final class Ui {
                                      DoctolibApi.Practitioner practitioner, Consumer<Alert.Practitioner> done) {
         if (practitioner.motives.isEmpty()) {
             new AlertDialog.Builder(a).setTitle(practitioner.name)
-                    .setMessage("Ce praticien n'a pas de motif réservable en ligne.")
-                    .setPositiveButton("OK", null).show();
+                    .setMessage(R.string.no_bookable_motive)
+                    .setPositiveButton(R.string.ok, null).show();
             return;
         }
         String[] names = new String[practitioner.motives.size()];
         for (int i = 0; i < names.length; i++) {
             DoctolibApi.Motive m = practitioner.motives.get(i);
-            names[i] = m.name + (m.telehealth ? " (vidéo)" : "");
+            names[i] = m.telehealth ? a.getString(R.string.motive_video, m.name) : m.name;
         }
         new AlertDialog.Builder(a)
-                .setTitle(practitioner.name + " — motif")
+                .setTitle(a.getString(R.string.motive_title, practitioner.name))
                 .setItems(names, (d, which) -> {
                     DoctolibApi.Motive motive = practitioner.motives.get(which);
                     Alert.Practitioner p = new Alert.Practitioner();
@@ -382,7 +382,7 @@ final class Ui {
                     p.telehealth = motive.telehealth;
                     done.accept(p);
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
@@ -394,20 +394,20 @@ final class Ui {
     static void editAlert(Activity a, Alert alert, boolean isNew, Runnable saved) {
         LinearLayout layout = dialogLayout(a);
         if (isNew) {
-            layout.addView(hint(a, alert.practitioners.size() + (alert.practitioners.size() > 1
-                    ? " praticiens seront surveillés." : " praticien sera surveillé.")));
+            layout.addView(hint(a, a.getResources().getQuantityString(R.plurals.will_be_watched,
+                    alert.practitioners.size(), alert.practitioners.size())));
         }
-        layout.addView(hint(a, "Nom de l'alerte"));
-        EditText name = field(a, layout, "Ex. Généraliste", alert.name,
+        layout.addView(hint(a, a.getString(R.string.alert_name)));
+        EditText name = field(a, layout, a.getString(R.string.alert_name_example), alert.name,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        TextView periodLabel = hint(a, "Me prévenir s'il y a un créneau…");
+        TextView periodLabel = hint(a, a.getString(R.string.notify_if_slot));
         periodLabel.setPadding(0, dp(a, 12), 0, 0);
         layout.addView(periodLabel);
 
         RadioGroup modes = new RadioGroup(a);
-        RadioButton days = radio(a, modes, "dans les prochains jours");
-        RadioButton before = radio(a, modes, "avant une date");
-        RadioButton between = radio(a, modes, "entre deux dates");
+        RadioButton days = radio(a, modes, a.getString(R.string.mode_days));
+        RadioButton before = radio(a, modes, a.getString(R.string.mode_before));
+        RadioButton between = radio(a, modes, a.getString(R.string.mode_between));
         layout.addView(modes);
 
         LinearLayout countRow = row(a);
@@ -415,7 +415,7 @@ final class Ui {
         count.setText(String.valueOf(alert.days));
         count.setSelectAllOnFocus(true);
         count.setEms(3);
-        countRow.addView(text(a, "Nombre de jours : "));
+        countRow.addView(text(a, a.getString(R.string.days_count)));
         countRow.addView(count);
         layout.addView(countRow);
         LocalDate[] range = {alert.from != null ? alert.from : LocalDate.now(),
@@ -423,8 +423,8 @@ final class Ui {
         Button fromButton = secondary(a, "", null);
         Button toButton = secondary(a, "", null);
         Runnable labels = () -> {
-            fromButton.setText("Du " + range[0].format(Alert.DATE));
-            toButton.setText((between.isChecked() ? "Au " : "Jusqu'au ") + range[1].format(Alert.DATE));
+            fromButton.setText(a.getString(R.string.from_date, range[0].format(Alert.date())));
+            toButton.setText(a.getString(between.isChecked() ? R.string.to_date : R.string.until_date, range[1].format(Alert.date())));
         };
         fromButton.setOnClickListener(v -> pickDate(a, range[0], d -> {
             range[0] = d;
@@ -449,11 +449,11 @@ final class Ui {
                 .setChecked(true);
 
         new AlertDialog.Builder(a)
-                .setTitle(isNew ? "Nouvelle alerte" : "Modifier l'alerte")
+                .setTitle(isNew ? R.string.new_alert_title : R.string.edit_alert)
                 .setView(layout)
-                .setPositiveButton(isNew ? "Créer l'alerte" : "Enregistrer", (d, w) -> {
+                .setPositiveButton(isNew ? R.string.create_alert : R.string.save, (d, w) -> {
                     String text = name.getText().toString().trim();
-                    alert.name = text.isEmpty() ? "Alerte" : text;
+                    alert.name = text.isEmpty() ? a.getString(R.string.default_alert_name) : text;
                     alert.mode = days.isChecked() ? Alert.MODE_DAYS : before.isChecked() ? Alert.MODE_BEFORE : Alert.MODE_BETWEEN;
                     try {
                         alert.days = Math.max(1, Integer.parseInt(count.getText().toString().trim()));
@@ -464,7 +464,7 @@ final class Ui {
                     alert.lastNotified = null;
                     saved.run();
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 

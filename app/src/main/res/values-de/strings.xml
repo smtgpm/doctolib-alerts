@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Doctolib-Alarme</string>
+
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="close">Schließen</string>
+    <string name="change">Ändern</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="check">Prüfen</string>
+    <string name="remove">Entfernen</string>
+    <string name="delete">Löschen</string>
+    <string name="next">Weiter</string>
+    <string name="save">Speichern</string>
+    <string name="new_alert">+ Neuer Alarm</string>
+    <string name="new_alert_title">Neuer Alarm</string>
+    <string name="already_in_alert">Bereits in diesem Alarm</string>
+    <string name="search_hint">🔍  Fachgebiet, Behandler…</string>
+    <string name="motive">Besuchsgrund: %1$s</string>
+    <string name="motive_video">%1$s (Video)</string>
+    <string name="checking">Wird geprüft…</string>
+    <string name="not_checked_yet">Noch nicht geprüft</string>
+    <string name="expired">Zeitraum vorbei: wird nicht mehr geprüft</string>
+    <string name="slot_on">Termin am %1$s</string>
+    <plurals name="practitioners_count">
+        <item quantity="one">%d Behandler</item>
+        <item quantity="other">%d Behandler</item>
+    </plurals>
+
+    <string name="headline">Werden Sie benachrichtigt, sobald ein Termin frei wird</string>
+    <string name="my_alerts">Meine Alarme</string>
+    <string name="check_all">Alle prüfen</string>
+    <string name="check_requested">Prüfung angefordert…</string>
+    <string name="settings">Einstellungen</string>
+    <string name="check_every">Prüfen alle</string>
+    <string name="settings_hint">Android kann Prüfungen verzögern, während das Telefon schläft. Die Suchen laufen über die Doctolib-App.</string>
+    <string name="no_alerts">Keine Alarme</string>
+    <string name="no_alerts_hint">Ein Alarm fasst Behandler und einen Zeitraum zusammen: Sie werden benachrichtigt, sobald einer von ihnen in diesem Zeitraum einen freien Termin hat. Sie können auch \"Teilen\" auf einem Profil in Doctolib verwenden.</string>
+    <string name="problem_not_installed">Doctolib ist nicht installiert. Installieren Sie die mit \"Availability service\" gepatchte Version.</string>
+    <string name="problem_not_patched">Das installierte Doctolib ist nicht mit \"Availability service\" gepatcht: patchen Sie es erneut.</string>
+    <string name="problem_doctolib_battery">Doctolib führt die Suchen aus: Im Ruhezustand trennt Android sein Netzwerk. Tippen Sie auf den Text \"Hintergrundnutzung zulassen\" (nicht auf den Schalter) und wählen Sie dann \"Uneingeschränkt\".</string>
+    <string name="problem_notifications">Benachrichtigungen sind deaktiviert: Sie werden nicht benachrichtigt.</string>
+    <string name="problem_battery">Die Akku-Optimierung kann die Prüfungen seltener machen.</string>
+    <string name="action_open">Öffnen</string>
+    <string name="action_allow">Erlauben</string>
+    <string name="action_disable">Deaktivieren</string>
+    <string name="interval_custom">Benutzerdefiniert…</string>
+    <string name="interval_custom_current">Benutzerdefiniert (%1$s)…</string>
+    <string name="interval_custom_title">Benutzerdefiniertes Intervall</string>
+    <string name="unit_minutes">Minuten</string>
+    <string name="unit_hours">Stunden</string>
+    <string name="interval_custom_hint">Mindestens %1$d Min. (Grenze von Android). Je häufiger, desto mehr Akku wird verbraucht.</string>
+    <string name="interval_min_toast">Mindestens %1$d Min.: Intervall auf %1$d Min. gesetzt</string>
+    <string name="slot_from">Termin ab %1$s</string>
+    <string name="paused">Pausiert</string>
+    <string name="checked_ago">Geprüft %1$s</string>
+    <string name="watch_in">%1$s beobachten in</string>
+
+    <string name="expired_hint">Zeitraum vorbei: wird nicht mehr geprüft. Bearbeiten Sie ihn, um fortzufahren.</string>
+    <string name="alert_active">Alarm aktiv</string>
+    <string name="check_started">Prüfung gestartet</string>
+    <string name="no_practitioners">Keine Behandler</string>
+    <plurals name="practitioners_watched">
+        <item quantity="one">%d beobachteter Behandler</item>
+        <item quantity="other">%d beobachtete Behandler</item>
+    </plurals>
+    <string name="search_practitioners">+ Behandler suchen</string>
+    <string name="add_by_link">+ Mit Doctolib-Link hinzufügen</string>
+    <string name="share_tip">Tipp: In Doctolib fügt \"Teilen\" auf dem Profil eines Behandlers und dann \"Doctolib-Alarme\" ihn ebenfalls hinzu.</string>
+    <string name="delete_alert">Alarm löschen</string>
+    <string name="delete_alert_confirm">Den Alarm \"%1$s\" löschen?</string>
+    <string name="first_slot_outside">Erster Termin außerhalb des Zeitraums: %1$s</string>
+    <string name="no_slot_in_period">Kein freier Termin im Zeitraum</string>
+    <string name="view_in_doctolib">In Doctolib ansehen</string>
+    <string name="stop_watching_confirm">%1$s nicht mehr beobachten?</string>
+    <string name="paste_link_hint">Fügen Sie den Link des Profils ein (www.doctolib.fr/…).</string>
+    <string name="add_by_link_title">Mit Link hinzufügen</string>
+
+    <string name="add_to_alert_title">Zu \"%1$s\" hinzufügen</string>
+    <string name="where_hint">📍  Wo? Adresse, Ort, Postleitzahl</string>
+    <string name="what_status_initial">Geben Sie mindestens 2 Buchstaben ein und wählen Sie dann einen Vorschlag von Doctolib.</string>
+    <string name="where_status_initial">Wählen Sie eine von Doctolib vorgeschlagene Adresse.</string>
+    <string name="results_title">Behandler zum Beobachten auswählen</string>
+    <string name="new_patients_only">Nur die, die neue Patienten annehmen</string>
+    <string name="more_results">20 weitere Ergebnisse anzeigen</string>
+    <string name="searching_suggestions">Vorschläge werden gesucht…</string>
+    <string name="no_suggestion">Doctolib hat keinen Vorschlag für \"%1$s\".</string>
+    <string name="suggestions_hint">Fachgebiet: Suche um eine Adresse. Behandler: wird direkt hinzugefügt.</string>
+    <string name="suggestion_specialty">Fachgebiet</string>
+    <string name="suggestion_search">Suche</string>
+    <string name="searching_address">Adresse wird gesucht…</string>
+    <string name="unknown_address">Adresse ist Doctolib unbekannt.</string>
+    <string name="pick_address">Wählen Sie die Adresse:</string>
+    <string name="checking_address">Adresse wird geprüft…</string>
+    <string name="searching_practitioners">Behandler werden gesucht…</string>
+    <string name="results_summary">%1$d Ergebnisse bei Doctolib, die nächsten zuerst (%2$d angezeigt%3$s). Lange drücken: Profil in Doctolib öffnen.</string>
+    <string name="hidden_not_bookable">, %1$d ohne Online-Buchung ausgeblendet</string>
+    <string name="new_patients_accepted">Nimmt neue Patienten an</string>
+    <string name="existing_patients_only">Nur bestehende Patienten</string>
+    <string name="already_in_alert_mark">✓ Bereits im Alarm</string>
+    <string name="no_result_filter">Kein Ergebnis mit diesem Filter unter den geladenen.</string>
+    <string name="create_alert_with">Alarm mit %1$s erstellen</string>
+    <string name="add_to_alert">%1$s zum Alarm hinzufügen</string>
+    <plurals name="practitioners_added">
+        <item quantity="one">%d Behandler hinzugefügt</item>
+        <item quantity="other">%d Behandler hinzugefügt</item>
+    </plurals>
+
+    <string name="no_profile_link">Kein Doctolib-Profillink erkannt</string>
+    <string name="reading_profile">Profil wird über Doctolib gelesen…</string>
+    <string name="no_bookable_motive">Dieser Behandler hat keinen online buchbaren Besuchsgrund.</string>
+    <string name="motive_title">%1$s — Besuchsgrund</string>
+    <plurals name="will_be_watched">
+        <item quantity="one">%d Behandler wird beobachtet.</item>
+        <item quantity="other">%d Behandler werden beobachtet.</item>
+    </plurals>
+    <string name="alert_name">Name des Alarms</string>
+    <string name="alert_name_example">Z. B. Hausarzt</string>
+    <string name="notify_if_slot">Benachrichtigen, wenn es einen Termin gibt…</string>
+    <string name="mode_days">in den nächsten Tagen</string>
+    <string name="mode_before">vor einem Datum</string>
+    <string name="mode_between">zwischen zwei Daten</string>
+    <string name="days_count">Anzahl der Tage: </string>
+    <string name="from_date">Vom %1$s</string>
+    <string name="to_date">Bis %1$s</string>
+    <string name="until_date">Bis %1$s</string>
+    <string name="edit_alert">Alarm bearbeiten</string>
+    <string name="create_alert">Alarm erstellen</string>
+    <string name="default_alert_name">Alarm</string>
+
+    <string name="period_before">Termin bis %1$s</string>
+    <string name="period_between">Termin zwischen %1$s und %2$s</string>
+    <plurals name="period_days">
+        <item quantity="one">Termin in den nächsten 24 Stunden</item>
+        <item quantity="other">Termin in den nächsten %d Tagen</item>
+    </plurals>
+
+    <string name="result_error_all">Fehler: Keine Verfügbarkeit konnte gelesen werden</string>
+    <string name="result_none">Kein Termin im Zeitraum</string>
+    <plurals name="result_found">
+        <item quantity="one">%1$d Behandler hat einen Termin, der erste am %2$s (%3$s)</item>
+        <item quantity="other">%1$d Behandler haben einen Termin, der erste am %2$s (%3$s)</item>
+    </plurals>
+    <string name="result_with_failures">%1$s — %2$d mit Fehlern</string>
+    <string name="channel_name">Freie Termine</string>
+    <string name="channel_description">Ein Termin, der zu einem Ihrer Alarme passt, ist frei</string>
+    <plurals name="have_slot">
+        <item quantity="one">%d Behandler hat einen Termin</item>
+        <item quantity="other">%d Behandler haben einen Termin</item>
+    </plurals>
+    <string name="view_alert">Alarm ansehen</string>
+
+    <string name="error_not_installed">Doctolib ist nicht installiert oder nicht mit \"Availability service\" gepatcht.</string>
+    <string name="error_refused">Doctolib lehnt diese App ab: Ihr Zertifikat steht nicht in der Patch-Option.</string>
+    <string name="error_old_patch">Das installierte Doctolib wurde mit einer älteren Version der Patches gepatcht: patchen Sie es erneut.</string>
+    <string name="error_no_answer">Doctolib antwortet nicht. Prüfen Sie die Verbindung und versuchen Sie es erneut.</string>
+    <string name="error_http">Doctolib hat mit einem Fehler geantwortet (%1$s).</string>
+    <string name="error_address">Doctolib konnte diese Adresse nicht finden.</string>
+    <string name="error_generic">Fehlgeschlagen: %1$s</string>
+</resources>

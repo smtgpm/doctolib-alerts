@@ -84,7 +84,7 @@ public final class SearchActivity extends Activity {
             finish();
             return;
         }
-        setTitle(alert == null ? "Nouvelle alerte" : "Ajouter à « " + alert.name + " »");
+        setTitle(alert == null ? getString(R.string.new_alert_title) : getString(R.string.add_to_alert_title, alert.name));
         Ui.closeButton(this);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -118,7 +118,7 @@ public final class SearchActivity extends Activity {
 
         // Search fields in a navy band, as on Doctolib's search screen.
         LinearLayout band = Ui.band(this);
-        what = Ui.field(this, band, "🔍  Spécialité, praticien…", null, InputType.TYPE_CLASS_TEXT);
+        what = Ui.field(this, band, getString(R.string.search_hint), null, InputType.TYPE_CLASS_TEXT);
         whatChosen = chosen(band, v -> {
             specialty = null;
             location = null;
@@ -132,7 +132,7 @@ public final class SearchActivity extends Activity {
         });
         whereSection = Ui.column(this);
         whereSection.setVisibility(View.GONE);
-        where = Ui.field(this, whereSection, "📍  Où ? Adresse, ville, code postal", null,
+        where = Ui.field(this, whereSection, getString(R.string.where_hint), null,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS);
         whereChosen = chosen(whereSection, v -> {
             location = null;
@@ -160,7 +160,7 @@ public final class SearchActivity extends Activity {
         scroll.addView(root);
         screen.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        whatStatus = Ui.hint(this, "Tapez au moins 2 lettres puis choisissez une suggestion de Doctolib.");
+        whatStatus = Ui.hint(this, getString(R.string.what_status_initial));
         root.addView(whatStatus);
         whatSuggestions = suggestions();
         root.addView(whatSuggestions);
@@ -168,7 +168,7 @@ public final class SearchActivity extends Activity {
 
         whereBody = Ui.column(this);
         whereBody.setVisibility(View.GONE);
-        whereStatus = Ui.hint(this, "Choisissez une adresse proposée par Doctolib.");
+        whereStatus = Ui.hint(this, getString(R.string.where_status_initial));
         whereBody.addView(whereStatus);
         whereSuggestions = suggestions();
         whereBody.addView(whereSuggestions);
@@ -177,20 +177,20 @@ public final class SearchActivity extends Activity {
 
         resultsSection = Ui.column(this);
         resultsSection.setVisibility(View.GONE);
-        TextView resultsTitle = Ui.section(this, "Cochez les praticiens à surveiller");
+        TextView resultsTitle = Ui.section(this, getString(R.string.results_title));
         resultsTitle.setPadding(Ui.dp(this, 2), Ui.dp(this, 4), 0, 0);
         resultsSection.addView(resultsTitle);
         summary = Ui.hint(this, "");
         resultsSection.addView(summary);
         newPatientsOnly = new CheckBox(this);
-        newPatientsOnly.setText("Seulement ceux qui acceptent les nouveaux patients");
+        newPatientsOnly.setText(R.string.new_patients_only);
         newPatientsOnly.setTextColor(Ui.TEXT);
         newPatientsOnly.setOnCheckedChangeListener((b, on) -> showResults());
         newPatientsOnly.setPadding(0, 0, 0, Ui.dp(this, 4));
         resultsSection.addView(newPatientsOnly);
         results = Ui.column(this);
         resultsSection.addView(results);
-        more = Ui.secondary(this, "Afficher 20 résultats de plus", v -> loadPage());
+        more = Ui.secondary(this, getString(R.string.more_results), v -> loadPage());
         resultsSection.addView(more);
         root.addView(resultsSection);
 
@@ -240,7 +240,7 @@ public final class SearchActivity extends Activity {
         TextView text = Ui.title(this, "");
         text.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
         row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(Ui.small(this, "Changer", change));
+        row.addView(Ui.small(this, getString(R.string.change), change));
         parent.addView(row, params);
         return text;
     }
@@ -321,7 +321,7 @@ public final class SearchActivity extends Activity {
                 main.post(() -> {
                     if (id != generation || isFinishing()) return;
                     progress.setVisibility(View.INVISIBLE);
-                    status.setText("⚠ " + DoctolibClient.explain(e));
+                    status.setText("⚠ " + DoctolibClient.explain(this, e));
                 });
             }
         });
@@ -333,16 +333,17 @@ public final class SearchActivity extends Activity {
             ++generation;
             progress.setVisibility(View.INVISIBLE);
             setSuggestions(whatSuggestions, new ArrayList<>());
-            whatStatus.setText("Tapez au moins 2 lettres puis choisissez une suggestion de Doctolib.");
+            whatStatus.setText(R.string.what_status_initial);
             return;
         }
-        whatStatus.setText("Recherche de suggestions…");
+        whatStatus.setText(R.string.searching_suggestions);
         request(whatStatus, client -> DoctolibApi.autocomplete(client, query), list -> {
-            whatStatus.setText(list.isEmpty() ? "Aucune suggestion de Doctolib pour « " + query + " »."
-                    : "Spécialité : recherche autour d'une adresse. Praticien : ajouté directement.");
+            whatStatus.setText(list.isEmpty() ? getString(R.string.no_suggestion, query)
+                    : getString(R.string.suggestions_hint));
             List<View> rows = new ArrayList<>();
             for (DoctolibApi.Suggestion s : list) {
-                rows.add(suggestionRow(s.name, s.detail, v -> {
+                rows.add(suggestionRow(s.name, s.slug == null ? s.detail
+                        : getString(s.specialty ? R.string.suggestion_specialty : R.string.suggestion_search), v -> {
                     if (s.slug != null) chooseSpecialty(s);
                     else choosePractitioner(s);
                 }));
@@ -381,12 +382,12 @@ public final class SearchActivity extends Activity {
             ++generation;
             progress.setVisibility(View.INVISIBLE);
             setSuggestions(whereSuggestions, new ArrayList<>());
-            whereStatus.setText("Choisissez une adresse proposée par Doctolib.");
+            whereStatus.setText(R.string.where_status_initial);
             return;
         }
-        whereStatus.setText("Recherche de l'adresse…");
+        whereStatus.setText(R.string.searching_address);
         request(whereStatus, client -> DoctolibApi.places(client, query), list -> {
-            whereStatus.setText(list.isEmpty() ? "Adresse inconnue de Doctolib." : "Choisissez l'adresse :");
+            whereStatus.setText(list.isEmpty() ? R.string.unknown_address : R.string.pick_address);
             List<View> rows = new ArrayList<>();
             for (DoctolibApi.Place p : list) rows.add(suggestionRow(p.label, null, v -> choosePlace(p)));
             setSuggestions(whereSuggestions, rows);
@@ -396,7 +397,7 @@ public final class SearchActivity extends Activity {
     /** Validates the address: Doctolib locates it, then the search starts. */
     private void choosePlace(DoctolibApi.Place chosen) {
         setSuggestions(whereSuggestions, new ArrayList<>());
-        whereStatus.setText("Vérification de l'adresse…");
+        whereStatus.setText(R.string.checking_address);
         request(whereStatus, client -> DoctolibApi.locate(client, specialty.slug, chosen), latLng -> {
             location = latLng;
             place = chosen;
@@ -424,16 +425,15 @@ public final class SearchActivity extends Activity {
         double[] at = location;
         int page = nextPage;
         more.setEnabled(false);
-        summary.setText("Recherche des praticiens…");
+        summary.setText(R.string.searching_practitioners);
         request(summary, client -> DoctolibApi.search(client, slug, at[0], at[1], page), result -> {
             nextPage = page + 1;
             loaded.addAll(result.results);
             notBookable += result.notBookable;
             more.setVisibility(result.last ? View.GONE : View.VISIBLE);
             more.setEnabled(true);
-            summary.setText(String.format(Locale.FRANCE, "%d résultats chez Doctolib, du plus proche au plus loin "
-                            + "(%d affichés%s). Appui long : voir la fiche dans Doctolib.", result.total, loaded.size(),
-                    notBookable > 0 ? ", " + notBookable + " sans réservation en ligne masqués" : ""));
+            summary.setText(getString(R.string.results_summary, result.total, loaded.size(),
+                    notBookable > 0 ? getString(R.string.hidden_not_bookable, notBookable) : ""));
             showResults();
         });
     }
@@ -469,16 +469,16 @@ public final class SearchActivity extends Activity {
             StringBuilder text = new StringBuilder(hcp.speciality);
             if (!Double.isNaN(hcp.distanceMeters)) {
                 text.append(" · ").append(hcp.distanceMeters < 1000
-                        ? String.format(Locale.FRANCE, "%.0f m", hcp.distanceMeters)
-                        : String.format(Locale.FRANCE, "%.1f km", hcp.distanceMeters / 1000));
+                        ? String.format(Locale.getDefault(), "%.0f m", hcp.distanceMeters)
+                        : String.format(Locale.getDefault(), "%.1f km", hcp.distanceMeters / 1000));
             }
             text.append('\n').append(hcp.address != null ? hcp.address + ", " : "").append(hcp.city);
-            text.append("\nMotif : ").append(hcp.visitMotiveName);
+            text.append('\n').append(getString(R.string.motive, hcp.visitMotiveName));
             if (hcp.allowNewPatients != null) {
-                text.append(hcp.allowNewPatients ? "\nNouveaux patients acceptés" : "\nPatients déjà suivis seulement");
+                text.append('\n').append(getString(hcp.allowNewPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
             }
             info.addView(Ui.hint(this, text));
-            if (already) info.addView(Ui.slot(this, "✓ Déjà dans l'alerte"));
+            if (already) info.addView(Ui.slot(this, getString(R.string.already_in_alert_mark)));
             top.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             CheckBox box = new CheckBox(this);
             box.setChecked(isSelected);
@@ -505,7 +505,7 @@ public final class SearchActivity extends Activity {
             results.addView(card);
         }
         if (shown == 0 && !loaded.isEmpty()) {
-            results.addView(Ui.hint(this, "Aucun résultat avec ce filtre parmi ceux chargés."));
+            results.addView(Ui.hint(this, getString(R.string.no_result_filter)));
         }
         updateAddButton();
     }
@@ -513,9 +513,9 @@ public final class SearchActivity extends Activity {
     private void updateAddButton() {
         addBar.setVisibility(loaded.isEmpty() ? View.GONE : View.VISIBLE);
         add.setEnabled(!selected.isEmpty());
-        String count = selected.size() + (selected.size() > 1 ? " praticiens" : " praticien");
-        add.setText(selected.isEmpty() ? "Cochez les praticiens à surveiller"
-                : alertId == null ? "Créer l'alerte avec " + count : "Ajouter " + count + " à l'alerte");
+        String count = getResources().getQuantityString(R.plurals.practitioners_count, selected.size(), selected.size());
+        add.setText(selected.isEmpty() ? getString(R.string.results_title)
+                : getString(alertId == null ? R.string.create_alert_with : R.string.add_to_alert, count));
     }
 
     private void addSelection() {
@@ -548,8 +548,8 @@ public final class SearchActivity extends Activity {
         for (Alert.Practitioner p : practitioners) if (AlertActivity.add(alert, p)) added++;
         store.put(alert);
         CheckJobService.runNow(this);
-        Ui.toast(this, added == 0 ? "Déjà dans l'alerte"
-                : added + (added > 1 ? " praticiens ajoutés" : " praticien ajouté"));
+        Ui.toast(this, added == 0 ? getString(R.string.already_in_alert)
+                : getResources().getQuantityString(R.plurals.practitioners_added, added, added));
         finish();
     }
 

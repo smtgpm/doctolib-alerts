@@ -1,4 +1,167 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Alertes Doctolib</string>
+
+    <string name="cancel">Annuler</string>
+    <string name="ok">OK</string>
+    <string name="close">Fermer</string>
+    <string name="change">Changer</string>
+    <string name="edit">Modifier</string>
+    <string name="check">Vérifier</string>
+    <string name="remove">Retirer</string>
+    <string name="delete">Supprimer</string>
+    <string name="next">Suivant</string>
+    <string name="save">Enregistrer</string>
+    <string name="new_alert">+ Nouvelle alerte</string>
+    <string name="new_alert_title">Nouvelle alerte</string>
+    <string name="already_in_alert">Déjà dans cette alerte</string>
+    <string name="search_hint">🔍  Spécialité, praticien…</string>
+    <string name="motive">Motif : %1$s</string>
+    <string name="motive_video">%1$s (vidéo)</string>
+    <string name="checking">Vérification en cours…</string>
+    <string name="not_checked_yet">Pas encore vérifiée</string>
+    <string name="expired">Période passée : plus vérifiée</string>
+    <string name="slot_on">Créneau le %1$s</string>
+    <plurals name="practitioners_count">
+        <item quantity="one">%d praticien</item>
+        <item quantity="many">%d praticiens</item>
+        <item quantity="other">%d praticiens</item>
+    </plurals>
+
+    <string name="headline">Soyez prévenu dès qu\'un créneau se libère</string>
+    <string name="my_alerts">Mes alertes</string>
+    <string name="check_all">Tout vérifier</string>
+    <string name="check_requested">Vérification demandée…</string>
+    <string name="settings">Réglages</string>
+    <string name="check_every">Vérifier toutes les</string>
+    <string name="settings_hint">Android peut retarder les vérifications quand le téléphone est en veille. Les recherches passent par l\'app Doctolib.</string>
+    <string name="no_alerts">Aucune alerte</string>
+    <string name="no_alerts_hint">Une alerte regroupe des praticiens et une période : vous êtes prévenu dès que l\'un d\'eux a un créneau libre dans cette période. Vous pouvez aussi utiliser « Partager » sur une fiche dans Doctolib.</string>
+    <string name="problem_not_installed">Doctolib n\'est pas installé. Installez la version patchée avec « Availability service ».</string>
+    <string name="problem_not_patched">Le Doctolib installé n\'est pas patché avec « Availability service » : repatchez-le.</string>
+    <string name="problem_doctolib_battery">Doctolib fait les recherches : en veille, Android lui coupe le réseau. Touchez le texte « Utilisation en arrière-plan » (pas l\'interrupteur), puis choisissez « Sans restriction ».</string>
+    <string name="problem_notifications">Les notifications sont désactivées : vous ne serez pas prévenu.</string>
+    <string name="problem_battery">L\'optimisation de batterie peut espacer les vérifications.</string>
+    <string name="action_open">Ouvrir</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_disable">Désactiver</string>
+    <string name="interval_custom">Personnalisé…</string>
+    <string name="interval_custom_current">Personnalisé (%1$s)…</string>
+    <string name="interval_custom_title">Intervalle personnalisé</string>
+    <string name="unit_minutes">minutes</string>
+    <string name="unit_hours">heures</string>
+    <string name="interval_custom_hint">Minimum %1$d min (limite d\'Android). Plus c\'est fréquent, plus ça consomme de batterie.</string>
+    <string name="interval_min_toast">Minimum %1$d min : intervalle mis à %1$d min</string>
+    <string name="slot_from">Créneau dès le %1$s</string>
+    <string name="paused">En pause</string>
+    <string name="checked_ago">Vérifiée %1$s</string>
+    <string name="watch_in">Surveiller %1$s dans</string>
+
+    <string name="expired_hint">Période passée : plus vérifiée. Modifiez-la pour reprendre.</string>
+    <string name="alert_active">Alerte active</string>
+    <string name="check_started">Vérification lancée</string>
+    <string name="no_practitioners">Aucun praticien</string>
+    <plurals name="practitioners_watched">
+        <item quantity="one">%d praticien surveillé</item>
+        <item quantity="many">%d praticiens surveillés</item>
+        <item quantity="other">%d praticiens surveillés</item>
+    </plurals>
+    <string name="search_practitioners">+ Rechercher des praticiens</string>
+    <string name="add_by_link">+ Ajouter par lien Doctolib</string>
+    <string name="share_tip">Astuce : dans Doctolib, « Partager » sur la fiche d\'un praticien puis « Alertes Doctolib » l\'ajoute aussi.</string>
+    <string name="delete_alert">Supprimer l\'alerte</string>
+    <string name="delete_alert_confirm">Supprimer l\'alerte « %1$s » ?</string>
+    <string name="first_slot_outside">Premier créneau hors période : %1$s</string>
+    <string name="no_slot_in_period">Aucun créneau ouvert sur la période</string>
+    <string name="view_in_doctolib">Voir dans Doctolib</string>
+    <string name="stop_watching_confirm">Ne plus surveiller %1$s ?</string>
+    <string name="paste_link_hint">Collez le lien de la fiche (www.doctolib.fr/…).</string>
+    <string name="add_by_link_title">Ajouter par lien</string>
+
+    <string name="add_to_alert_title">Ajouter à « %1$s »</string>
+    <string name="where_hint">📍  Où ? Adresse, ville, code postal</string>
+    <string name="what_status_initial">Tapez au moins 2 lettres puis choisissez une suggestion de Doctolib.</string>
+    <string name="where_status_initial">Choisissez une adresse proposée par Doctolib.</string>
+    <string name="results_title">Cochez les praticiens à surveiller</string>
+    <string name="new_patients_only">Seulement ceux qui acceptent les nouveaux patients</string>
+    <string name="more_results">Afficher 20 résultats de plus</string>
+    <string name="searching_suggestions">Recherche de suggestions…</string>
+    <string name="no_suggestion">Aucune suggestion de Doctolib pour « %1$s ».</string>
+    <string name="suggestions_hint">Spécialité : recherche autour d\'une adresse. Praticien : ajouté directement.</string>
+    <string name="suggestion_specialty">Spécialité</string>
+    <string name="suggestion_search">Recherche</string>
+    <string name="searching_address">Recherche de l\'adresse…</string>
+    <string name="unknown_address">Adresse inconnue de Doctolib.</string>
+    <string name="pick_address">Choisissez l\'adresse :</string>
+    <string name="checking_address">Vérification de l\'adresse…</string>
+    <string name="searching_practitioners">Recherche des praticiens…</string>
+    <string name="results_summary">%1$d résultats chez Doctolib, du plus proche au plus loin (%2$d affichés%3$s). Appui long : voir la fiche dans Doctolib.</string>
+    <string name="hidden_not_bookable">, %1$d sans réservation en ligne masqués</string>
+    <string name="new_patients_accepted">Nouveaux patients acceptés</string>
+    <string name="existing_patients_only">Patients déjà suivis seulement</string>
+    <string name="already_in_alert_mark">✓ Déjà dans l\'alerte</string>
+    <string name="no_result_filter">Aucun résultat avec ce filtre parmi ceux chargés.</string>
+    <string name="create_alert_with">Créer l\'alerte avec %1$s</string>
+    <string name="add_to_alert">Ajouter %1$s à l\'alerte</string>
+    <plurals name="practitioners_added">
+        <item quantity="one">%d praticien ajouté</item>
+        <item quantity="many">%d praticiens ajoutés</item>
+        <item quantity="other">%d praticiens ajoutés</item>
+    </plurals>
+
+    <string name="no_profile_link">Pas de lien de fiche Doctolib reconnu</string>
+    <string name="reading_profile">Lecture de la fiche via Doctolib…</string>
+    <string name="no_bookable_motive">Ce praticien n\'a pas de motif réservable en ligne.</string>
+    <string name="motive_title">%1$s — motif</string>
+    <plurals name="will_be_watched">
+        <item quantity="one">%d praticien sera surveillé.</item>
+        <item quantity="many">%d praticiens seront surveillés.</item>
+        <item quantity="other">%d praticiens seront surveillés.</item>
+    </plurals>
+    <string name="alert_name">Nom de l\'alerte</string>
+    <string name="alert_name_example">Ex. Généraliste</string>
+    <string name="notify_if_slot">Me prévenir s\'il y a un créneau…</string>
+    <string name="mode_days">dans les prochains jours</string>
+    <string name="mode_before">avant une date</string>
+    <string name="mode_between">entre deux dates</string>
+    <string name="days_count">Nombre de jours : </string>
+    <string name="from_date">Du %1$s</string>
+    <string name="to_date">Au %1$s</string>
+    <string name="until_date">Jusqu\'au %1$s</string>
+    <string name="edit_alert">Modifier l\'alerte</string>
+    <string name="create_alert">Créer l\'alerte</string>
+    <string name="default_alert_name">Alerte</string>
+
+    <string name="period_before">Créneau d\'ici le %1$s</string>
+    <string name="period_between">Créneau entre le %1$s et le %2$s</string>
+    <plurals name="period_days">
+        <item quantity="one">Créneau dans les prochaines 24 h</item>
+        <item quantity="many">Créneau dans les %d prochains jours</item>
+        <item quantity="other">Créneau dans les %d prochains jours</item>
+    </plurals>
+
+    <string name="result_error_all">Erreur : aucune disponibilité n\'a pu être lue</string>
+    <string name="result_none">Aucun créneau dans la période</string>
+    <plurals name="result_found">
+        <item quantity="one">%1$d praticien a un créneau, le premier %2$s (%3$s)</item>
+        <item quantity="many">%1$d praticiens ont un créneau, le premier %2$s (%3$s)</item>
+        <item quantity="other">%1$d praticiens ont un créneau, le premier %2$s (%3$s)</item>
+    </plurals>
+    <string name="result_with_failures">%1$s — %2$d en erreur</string>
+    <string name="channel_name">Créneaux disponibles</string>
+    <string name="channel_description">Un créneau correspondant à une de vos alertes est libre</string>
+    <plurals name="have_slot">
+        <item quantity="one">%d praticien a un créneau</item>
+        <item quantity="many">%d praticiens ont un créneau</item>
+        <item quantity="other">%d praticiens ont un créneau</item>
+    </plurals>
+    <string name="view_alert">Voir l\'alerte</string>
+
+    <string name="error_not_installed">Doctolib n\'est pas installé, ou pas patché avec « Availability service ».</string>
+    <string name="error_refused">Doctolib refuse cette app : son certificat n\'est pas dans l\'option du patch.</string>
+    <string name="error_old_patch">Le Doctolib installé a été patché avec une ancienne version des patchs : repatchez-le.</string>
+    <string name="error_no_answer">Doctolib ne répond pas. Vérifiez la connexion et réessayez.</string>
+    <string name="error_http">Doctolib a répondu par une erreur (%1$s).</string>
+    <string name="error_address">Doctolib n\'a pas pu localiser cette adresse.</string>
+    <string name="error_generic">Échec : %1$s</string>
 </resources>

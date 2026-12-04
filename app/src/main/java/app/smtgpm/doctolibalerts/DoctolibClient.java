@@ -105,23 +105,20 @@ final class DoctolibClient implements Closeable {
     }
 
     /** A message for the user, in French, for a failed request. */
-    static String explain(Exception e) {
-        String m = e.getMessage() == null ? "" : e.getMessage();
-        if (m.startsWith("Doctolib is not installed")) {
-            return "Doctolib n'est pas installé, ou pas patché avec « Availability service ».";
-        }
+    static String explain(Context context, Exception e) {
+        String m = e.getMessage() == null ? e.toString() : e.getMessage();
+        if (m.startsWith("Doctolib is not installed")) return context.getString(R.string.error_not_installed);
         if (m.startsWith("Caller not allowed") || m.startsWith("Doctolib refused")) {
-            return "Doctolib refuse cette app : son certificat n'est pas dans l'option du patch.";
+            return context.getString(R.string.error_refused);
         }
-        if (m.startsWith("Request not allowed")) {
-            return "Le Doctolib installé a été patché avec une ancienne version des patchs : repatchez-le.";
-        }
+        if (m.startsWith("Request not allowed")) return context.getString(R.string.error_old_patch);
         if (m.startsWith("Doctolib did not answer") || m.startsWith("Timeout") || m.startsWith("Service stopped")
                 || m.startsWith("Doctolib stopped")) {
-            return "Doctolib ne répond pas. Vérifiez la connexion et réessayez.";
+            return context.getString(R.string.error_no_answer);
         }
-        if (m.startsWith("HTTP ")) return "Doctolib a répondu par une erreur (" + m + ").";
-        return "Échec : " + m;
+        if (m.startsWith("Address not located")) return context.getString(R.string.error_address);
+        if (m.startsWith("HTTP ")) return context.getString(R.string.error_http, m);
+        return context.getString(R.string.error_generic, m);
     }
 
     static boolean isDoctolibInstalled(Context context) {

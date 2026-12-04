@@ -1,4 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Doctolib alerts</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="close">Close</string>
+    <string name="change">Change</string>
+    <string name="edit">Edit</string>
+    <string name="check">Check</string>
+    <string name="remove">Remove</string>
+    <string name="delete">Delete</string>
+    <string name="next">Next</string>
+    <string name="save">Save</string>
+    <string name="new_alert">+ New alert</string>
+    <string name="new_alert_title">New alert</string>
+    <string name="already_in_alert">Already in this alert</string>
+    <string name="search_hint">🔍  Specialty, practitioner…</string>
+    <string name="motive">Reason for visit: %1$s</string>
+    <string name="motive_video">%1$s (video)</string>
+    <string name="checking">Checking…</string>
+    <string name="not_checked_yet">Not checked yet</string>
+    <string name="expired">Period over: no longer checked</string>
+    <string name="slot_on">Slot on %1$s</string>
+    <plurals name="practitioners_count">
+        <item quantity="one">%d practitioner</item>
+        <item quantity="other">%d practitioners</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="headline">Get notified as soon as a slot opens up</string>
+    <string name="my_alerts">My alerts</string>
+    <string name="check_all">Check all</string>
+    <string name="check_requested">Check requested…</string>
+    <string name="settings">Settings</string>
+    <string name="check_every">Check every</string>
+    <string name="settings_hint">Android may delay checks while the phone sleeps. Searches go through the Doctolib app.</string>
+    <string name="no_alerts">No alerts</string>
+    <string name="no_alerts_hint">An alert groups practitioners and a period: you are notified as soon as one of them has a free slot in that period. You can also use \"Share\" on a profile in Doctolib.</string>
+    <string name="problem_not_installed">Doctolib is not installed. Install the version patched with \"Availability service\".</string>
+    <string name="problem_not_patched">The installed Doctolib is not patched with \"Availability service\": patch it again.</string>
+    <string name="problem_doctolib_battery">Doctolib runs the searches: while the phone sleeps, Android cuts its network. Tap the text \"Allow background usage\" (not the switch), then choose \"Unrestricted\".</string>
+    <string name="problem_notifications">Notifications are off: you will not be notified.</string>
+    <string name="problem_battery">Battery optimisation can space out the checks.</string>
+    <string name="action_open">Open</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_disable">Turn off</string>
+    <string name="interval_custom">Custom…</string>
+    <string name="interval_custom_current">Custom (%1$s)…</string>
+    <string name="interval_custom_title">Custom interval</string>
+    <string name="unit_minutes">minutes</string>
+    <string name="unit_hours">hours</string>
+    <string name="interval_custom_hint">At least %1$d min (Android\'s limit). The more often, the more battery it uses.</string>
+    <string name="interval_min_toast">At least %1$d min: interval set to %1$d min</string>
+    <string name="slot_from">Slot from %1$s</string>
+    <string name="paused">Paused</string>
+    <string name="checked_ago">Checked %1$s</string>
+    <string name="watch_in">Watch %1$s in</string>
+
+    <!-- Alert -->
+    <string name="expired_hint">Period over: no longer checked. Edit it to resume.</string>
+    <string name="alert_active">Alert active</string>
+    <string name="check_started">Check started</string>
+    <string name="no_practitioners">No practitioners</string>
+    <plurals name="practitioners_watched">
+        <item quantity="one">%d practitioner watched</item>
+        <item quantity="other">%d practitioners watched</item>
+    </plurals>
+    <string name="search_practitioners">+ Search practitioners</string>
+    <string name="add_by_link">+ Add with a Doctolib link</string>
+    <string name="share_tip">Tip: in Doctolib, \"Share\" on a practitioner\'s profile, then \"Doctolib alerts\", adds it too.</string>
+    <string name="delete_alert">Delete the alert</string>
+    <string name="delete_alert_confirm">Delete the alert \"%1$s\"?</string>
+    <string name="first_slot_outside">First slot outside the period: %1$s</string>
+    <string name="no_slot_in_period">No open slot in the period</string>
+    <string name="view_in_doctolib">View in Doctolib</string>
+    <string name="stop_watching_confirm">Stop watching %1$s?</string>
+    <string name="paste_link_hint">Paste the link of the profile (www.doctolib.fr/…).</string>
+    <string name="add_by_link_title">Add with a link</string>
+
+    <!-- Search -->
+    <string name="add_to_alert_title">Add to \"%1$s\"</string>
+    <string name="where_hint">📍  Where? Address, city, postcode</string>
+    <string name="what_status_initial">Type at least 2 letters, then pick one of Doctolib\'s suggestions.</string>
+    <string name="where_status_initial">Pick an address suggested by Doctolib.</string>
+    <string name="results_title">Tick the practitioners to watch</string>
+    <string name="new_patients_only">Only those who accept new patients</string>
+    <string name="more_results">Show 20 more results</string>
+    <string name="searching_suggestions">Looking for suggestions…</string>
+    <string name="no_suggestion">Doctolib has no suggestion for \"%1$s\".</string>
+    <string name="suggestions_hint">Specialty: search around an address. Practitioner: added directly.</string>
+    <string name="suggestion_specialty">Specialty</string>
+    <string name="suggestion_search">Search</string>
+    <string name="searching_address">Looking for the address…</string>
+    <string name="unknown_address">Address unknown to Doctolib.</string>
+    <string name="pick_address">Pick the address:</string>
+    <string name="checking_address">Checking the address…</string>
+    <string name="searching_practitioners">Searching practitioners…</string>
+    <string name="results_summary">%1$d results on Doctolib, closest first (%2$d shown%3$s). Long press: open the profile in Doctolib.</string>
+    <string name="hidden_not_bookable">, %1$d without online booking hidden</string>
+    <string name="new_patients_accepted">New patients accepted</string>
+    <string name="existing_patients_only">Existing patients only</string>
+    <string name="already_in_alert_mark">✓ Already in the alert</string>
+    <string name="no_result_filter">No result with this filter among those loaded.</string>
+    <string name="create_alert_with">Create the alert with %1$s</string>
+    <string name="add_to_alert">Add %1$s to the alert</string>
+    <plurals name="practitioners_added">
+        <item quantity="one">%d practitioner added</item>
+        <item quantity="other">%d practitioners added</item>
+    </plurals>
+
+    <!-- Profile link and alert dialog -->
+    <string name="no_profile_link">No Doctolib profile link found</string>
+    <string name="reading_profile">Reading the profile through Doctolib…</string>
+    <string name="no_bookable_motive">This practitioner has no reason for visit that can be booked online.</string>
+    <string name="motive_title">%1$s — reason for visit</string>
+    <plurals name="will_be_watched">
+        <item quantity="one">%d practitioner will be watched.</item>
+        <item quantity="other">%d practitioners will be watched.</item>
+    </plurals>
+    <string name="alert_name">Name of the alert</string>
+    <string name="alert_name_example">E.g. GP</string>
+    <string name="notify_if_slot">Notify me if there is a slot…</string>
+    <string name="mode_days">in the next days</string>
+    <string name="mode_before">before a date</string>
+    <string name="mode_between">between two dates</string>
+    <string name="days_count">Number of days: </string>
+    <string name="from_date">From %1$s</string>
+    <string name="to_date">To %1$s</string>
+    <string name="until_date">Until %1$s</string>
+    <string name="edit_alert">Edit the alert</string>
+    <string name="create_alert">Create the alert</string>
+    <string name="default_alert_name">Alert</string>
+
+    <!-- Period -->
+    <string name="period_before">Slot by %1$s</string>
+    <string name="period_between">Slot between %1$s and %2$s</string>
+    <plurals name="period_days">
+        <item quantity="one">Slot in the next 24 hours</item>
+        <item quantity="other">Slot in the next %d days</item>
+    </plurals>
+
+    <!-- Checks and notifications -->
+    <string name="result_error_all">Error: no availability could be read</string>
+    <string name="result_none">No slot in the period</string>
+    <plurals name="result_found">
+        <item quantity="one">%1$d practitioner has a slot, the first on %2$s (%3$s)</item>
+        <item quantity="other">%1$d practitioners have a slot, the first on %2$s (%3$s)</item>
+    </plurals>
+    <string name="result_with_failures">%1$s — %2$d with errors</string>
+    <string name="channel_name">Available slots</string>
+    <string name="channel_description">A slot matching one of your alerts is free</string>
+    <plurals name="have_slot">
+        <item quantity="one">%d practitioner has a slot</item>
+        <item quantity="other">%d practitioners have a slot</item>
+    </plurals>
+    <string name="view_alert">View the alert</string>
+
+    <!-- Errors -->
+    <string name="error_not_installed">Doctolib is not installed, or not patched with \"Availability service\".</string>
+    <string name="error_refused">Doctolib refuses this app: its certificate is not in the patch option.</string>
+    <string name="error_old_patch">The installed Doctolib was patched with an older version of the patches: patch it again.</string>
+    <string name="error_no_answer">Doctolib does not answer. Check the connection and try again.</string>
+    <string name="error_http">Doctolib answered with an error (%1$s).</string>
+    <string name="error_address">Doctolib could not locate this address.</string>
+    <string name="error_generic">Failed: %1$s</string>
 </resources>

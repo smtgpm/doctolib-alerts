@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Avvisi Doctolib</string>
+
+    <string name="cancel">Annulla</string>
+    <string name="ok">OK</string>
+    <string name="close">Chiudi</string>
+    <string name="change">Cambia</string>
+    <string name="edit">Modifica</string>
+    <string name="check">Verifica</string>
+    <string name="remove">Rimuovi</string>
+    <string name="delete">Elimina</string>
+    <string name="next">Avanti</string>
+    <string name="save">Salva</string>
+    <string name="new_alert">+ Nuovo avviso</string>
+    <string name="new_alert_title">Nuovo avviso</string>
+    <string name="already_in_alert">Già in questo avviso</string>
+    <string name="search_hint">🔍  Specialità, professionista…</string>
+    <string name="motive">Motivo: %1$s</string>
+    <string name="motive_video">%1$s (video)</string>
+    <string name="checking">Verifica in corso…</string>
+    <string name="not_checked_yet">Non ancora verificato</string>
+    <string name="expired">Periodo passato: non più verificato</string>
+    <string name="slot_on">Appuntamento il %1$s</string>
+    <plurals name="practitioners_count">
+        <item quantity="one">%d professionista</item>
+        <item quantity="many">%d professionisti</item>
+        <item quantity="other">%d professionisti</item>
+    </plurals>
+
+    <string name="headline">Ricevi un avviso appena si libera un appuntamento</string>
+    <string name="my_alerts">I miei avvisi</string>
+    <string name="check_all">Verifica tutti</string>
+    <string name="check_requested">Verifica richiesta…</string>
+    <string name="settings">Impostazioni</string>
+    <string name="check_every">Verifica ogni</string>
+    <string name="settings_hint">Android può ritardare le verifiche quando il telefono è in standby. Le ricerche passano dall\'app Doctolib.</string>
+    <string name="no_alerts">Nessun avviso</string>
+    <string name="no_alerts_hint">Un avviso raggruppa dei professionisti e un periodo: ricevi una notifica appena uno di loro ha un appuntamento libero in quel periodo. Puoi anche usare \"Condividi\" su un profilo in Doctolib.</string>
+    <string name="problem_not_installed">Doctolib non è installato. Installa la versione modificata con \"Availability service\".</string>
+    <string name="problem_not_patched">Il Doctolib installato non è modificato con \"Availability service\": modificalo di nuovo.</string>
+    <string name="problem_doctolib_battery">Doctolib esegue le ricerche: in standby, Android gli toglie la rete. Tocca il testo \"Consenti utilizzo in background\" (non l\'interruttore), poi scegli \"Senza restrizioni\".</string>
+    <string name="problem_notifications">Le notifiche sono disattivate: non riceverai avvisi.</string>
+    <string name="problem_battery">L\'ottimizzazione della batteria può diradare le verifiche.</string>
+    <string name="action_open">Apri</string>
+    <string name="action_allow">Consenti</string>
+    <string name="action_disable">Disattiva</string>
+    <string name="interval_custom">Personalizzato…</string>
+    <string name="interval_custom_current">Personalizzato (%1$s)…</string>
+    <string name="interval_custom_title">Intervallo personalizzato</string>
+    <string name="unit_minutes">minuti</string>
+    <string name="unit_hours">ore</string>
+    <string name="interval_custom_hint">Minimo %1$d min (limite di Android). Più è frequente, più consuma batteria.</string>
+    <string name="interval_min_toast">Minimo %1$d min: intervallo impostato a %1$d min</string>
+    <string name="slot_from">Appuntamento dal %1$s</string>
+    <string name="paused">In pausa</string>
+    <string name="checked_ago">Verificato %1$s</string>
+    <string name="watch_in">Monitora %1$s in</string>
+
+    <string name="expired_hint">Periodo passato: non più verificato. Modificalo per riprendere.</string>
+    <string name="alert_active">Avviso attivo</string>
+    <string name="check_started">Verifica avviata</string>
+    <string name="no_practitioners">Nessun professionista</string>
+    <plurals name="practitioners_watched">
+        <item quantity="one">%d professionista monitorato</item>
+        <item quantity="many">%d professionisti monitorati</item>
+        <item quantity="other">%d professionisti monitorati</item>
+    </plurals>
+    <string name="search_practitioners">+ Cerca professionisti</string>
+    <string name="add_by_link">+ Aggiungi con un link Doctolib</string>
+    <string name="share_tip">Suggerimento: in Doctolib, \"Condividi\" sul profilo di un professionista e poi \"Avvisi Doctolib\" lo aggiunge.</string>
+    <string name="delete_alert">Elimina l\'avviso</string>
+    <string name="delete_alert_confirm">Eliminare l\'avviso \"%1$s\"?</string>
+    <string name="first_slot_outside">Primo appuntamento fuori periodo: %1$s</string>
+    <string name="no_slot_in_period">Nessun appuntamento libero nel periodo</string>
+    <string name="view_in_doctolib">Vedi in Doctolib</string>
+    <string name="stop_watching_confirm">Smettere di monitorare %1$s?</string>
+    <string name="paste_link_hint">Incolla il link del profilo (www.doctolib.fr/…).</string>
+    <string name="add_by_link_title">Aggiungi con un link</string>
+
+    <string name="add_to_alert_title">Aggiungi a \"%1$s\"</string>
+    <string name="where_hint">📍  Dove? Indirizzo, città, CAP</string>
+    <string name="what_status_initial">Digita almeno 2 lettere, poi scegli un suggerimento di Doctolib.</string>
+    <string name="where_status_initial">Scegli un indirizzo proposto da Doctolib.</string>
+    <string name="results_title">Seleziona i professionisti da monitorare</string>
+    <string name="new_patients_only">Solo quelli che accettano nuovi pazienti</string>
+    <string name="more_results">Mostra altri 20 risultati</string>
+    <string name="searching_suggestions">Ricerca di suggerimenti…</string>
+    <string name="no_suggestion">Nessun suggerimento di Doctolib per \"%1$s\".</string>
+    <string name="suggestions_hint">Specialità: ricerca intorno a un indirizzo. Professionista: aggiunto direttamente.</string>
+    <string name="suggestion_specialty">Specialità</string>
+    <string name="suggestion_search">Ricerca</string>
+    <string name="searching_address">Ricerca dell\'indirizzo…</string>
+    <string name="unknown_address">Indirizzo sconosciuto a Doctolib.</string>
+    <string name="pick_address">Scegli l\'indirizzo:</string>
+    <string name="checking_address">Verifica dell\'indirizzo…</string>
+    <string name="searching_practitioners">Ricerca dei professionisti…</string>
+    <string name="results_summary">%1$d risultati su Doctolib, dal più vicino (%2$d mostrati%3$s). Pressione prolungata: apri il profilo in Doctolib.</string>
+    <string name="hidden_not_bookable">, %1$d senza prenotazione online nascosti</string>
+    <string name="new_patients_accepted">Accetta nuovi pazienti</string>
+    <string name="existing_patients_only">Solo pazienti già seguiti</string>
+    <string name="already_in_alert_mark">✓ Già nell\'avviso</string>
+    <string name="no_result_filter">Nessun risultato con questo filtro tra quelli caricati.</string>
+    <string name="create_alert_with">Crea l\'avviso con %1$s</string>
+    <string name="add_to_alert">Aggiungi %1$s all\'avviso</string>
+    <plurals name="practitioners_added">
+        <item quantity="one">%d professionista aggiunto</item>
+        <item quantity="many">%d professionisti aggiunti</item>
+        <item quantity="other">%d professionisti aggiunti</item>
+    </plurals>
+
+    <string name="no_profile_link">Nessun link a un profilo Doctolib riconosciuto</string>
+    <string name="reading_profile">Lettura del profilo tramite Doctolib…</string>
+    <string name="no_bookable_motive">Questo professionista non ha motivi prenotabili online.</string>
+    <string name="motive_title">%1$s — motivo</string>
+    <plurals name="will_be_watched">
+        <item quantity="one">%d professionista sarà monitorato.</item>
+        <item quantity="many">%d professionisti saranno monitorati.</item>
+        <item quantity="other">%d professionisti saranno monitorati.</item>
+    </plurals>
+    <string name="alert_name">Nome dell\'avviso</string>
+    <string name="alert_name_example">Es. Medico di base</string>
+    <string name="notify_if_slot">Avvisami se c\'è un appuntamento…</string>
+    <string name="mode_days">nei prossimi giorni</string>
+    <string name="mode_before">prima di una data</string>
+    <string name="mode_between">tra due date</string>
+    <string name="days_count">Numero di giorni: </string>
+    <string name="from_date">Dal %1$s</string>
+    <string name="to_date">Al %1$s</string>
+    <string name="until_date">Fino al %1$s</string>
+    <string name="edit_alert">Modifica l\'avviso</string>
+    <string name="create_alert">Crea l\'avviso</string>
+    <string name="default_alert_name">Avviso</string>
+
+    <string name="period_before">Appuntamento entro il %1$s</string>
+    <string name="period_between">Appuntamento tra il %1$s e il %2$s</string>
+    <plurals name="period_days">
+        <item quantity="one">Appuntamento nelle prossime 24 ore</item>
+        <item quantity="many">Appuntamento nei prossimi %d giorni</item>
+        <item quantity="other">Appuntamento nei prossimi %d giorni</item>
+    </plurals>
+
+    <string name="result_error_all">Errore: nessuna disponibilità è stata letta</string>
+    <string name="result_none">Nessun appuntamento nel periodo</string>
+    <plurals name="result_found">
+        <item quantity="one">%1$d professionista ha un appuntamento, il primo %2$s (%3$s)</item>
+        <item quantity="many">%1$d professionisti hanno un appuntamento, il primo %2$s (%3$s)</item>
+        <item quantity="other">%1$d professionisti hanno un appuntamento, il primo %2$s (%3$s)</item>
+    </plurals>
+    <string name="result_with_failures">%1$s — %2$d con errori</string>
+    <string name="channel_name">Appuntamenti disponibili</string>
+    <string name="channel_description">Un appuntamento corrispondente a uno dei tuoi avvisi è libero</string>
+    <plurals name="have_slot">
+        <item quantity="one">%d professionista ha un appuntamento</item>
+        <item quantity="many">%d professionisti hanno un appuntamento</item>
+        <item quantity="other">%d professionisti hanno un appuntamento</item>
+    </plurals>
+    <string name="view_alert">Vedi l\'avviso</string>
+
+    <string name="error_not_installed">Doctolib non è installato, o non è modificato con \"Availability service\".</string>
+    <string name="error_refused">Doctolib rifiuta questa app: il suo certificato non è nell\'opzione della patch.</string>
+    <string name="error_old_patch">Il Doctolib installato è stato modificato con una versione vecchia delle patch: modificalo di nuovo.</string>
+    <string name="error_no_answer">Doctolib non risponde. Controlla la connessione e riprova.</string>
+    <string name="error_http">Doctolib ha risposto con un errore (%1$s).</string>
+    <string name="error_address">Doctolib non ha trovato questo indirizzo.</string>
+    <string name="error_generic">Non riuscito: %1$s</string>
+</resources>
