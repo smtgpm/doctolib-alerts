@@ -157,4 +157,10 @@
     <string name="error_http">Doctolib antwoordde met een fout (%1$s).</string>
     <string name="error_address">Doctolib kon dit adres niet vinden.</string>
     <string name="error_generic">Mislukt: %1$s</string>
+    <string name="motive_filter_hint">Soort afspraak (optioneel), bijv. eerste behandeling</string>
+    <string name="motive_to_check">Reden van bezoek: een met ‘%1$s’, gecontroleerd bij het toevoegen</string>
+    <string name="finding_motives">Passende redenen van bezoek zoeken…</string>
+    <string name="no_motive_match">Geen reden van bezoek met ‘%1$s’ bij: %2$s. Ze worden niet toegevoegd.</string>
+    <string name="no_motive_match_all">Geen van deze zorgverleners biedt een reden van bezoek met ‘%1$s’: %2$s.</string>
+    <string name="skip">Overslaan</string>
 </resources>

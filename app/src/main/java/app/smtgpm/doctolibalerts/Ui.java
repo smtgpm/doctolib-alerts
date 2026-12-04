@@ -26,6 +26,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -362,28 +364,53 @@ final class Ui {
                     .setPositiveButton(R.string.ok, null).show();
             return;
         }
-        String[] names = new String[practitioner.motives.size()];
+        pickMotive(a, a.getString(R.string.motive_title, practitioner.name), practitioner.motives, 0, motive -> {
+            Alert.Practitioner p = new Alert.Practitioner();
+            p.name = practitioner.name;
+            p.detail = practitioner.subtitle;
+            p.link = link.path;
+            setMotive(p, motive);
+            done.accept(p);
+        }, null);
+    }
+
+    /** Watches another visit motive of the practitioner; the last check is forgotten. */
+    static void setMotive(Alert.Practitioner p, DoctolibApi.Motive motive) {
+        p.visitMotiveId = motive.id;
+        p.visitMotiveName = motive.name;
+        p.agendaIds = new ArrayList<>(motive.agendaIds);
+        p.practiceIds = new ArrayList<>(motive.practiceIds);
+        p.telehealth = motive.telehealth;
+        p.lastCheck = 0;
+        p.lastSlot = null;
+        p.lastError = null;
+    }
+
+    /**
+     * Lets the user pick one of the motives; {@code current} (a motive id, or 0) is shown checked.
+     * {@code skipped}, if given, adds a "Skip" button.
+     */
+    static void pickMotive(Activity a, String title, List<DoctolibApi.Motive> motives, long current,
+                           Consumer<DoctolibApi.Motive> chosen, Runnable skipped) {
+        String[] names = new String[motives.size()];
+        int checked = -1;
         for (int i = 0; i < names.length; i++) {
-            DoctolibApi.Motive m = practitioner.motives.get(i);
+            DoctolibApi.Motive m = motives.get(i);
             names[i] = m.telehealth ? a.getString(R.string.motive_video, m.name) : m.name;
+            if (m.id == current) checked = i;
         }
-        new AlertDialog.Builder(a)
-                .setTitle(a.getString(R.string.motive_title, practitioner.name))
-                .setItems(names, (d, which) -> {
-                    DoctolibApi.Motive motive = practitioner.motives.get(which);
-                    Alert.Practitioner p = new Alert.Practitioner();
-                    p.name = practitioner.name;
-                    p.detail = practitioner.subtitle;
-                    p.link = link.path;
-                    p.visitMotiveId = motive.id;
-                    p.visitMotiveName = motive.name;
-                    p.agendaIds = motive.agendaIds;
-                    p.practiceIds = motive.practiceIds;
-                    p.telehealth = motive.telehealth;
-                    done.accept(p);
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        AlertDialog.Builder builder = new AlertDialog.Builder(a).setTitle(title)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    chosen.accept(motives.get(which));
+                });
+        if (skipped != null) {
+            builder.setNegativeButton(R.string.skip, (d, w) -> skipped.run())
+                    .setOnCancelListener(d -> skipped.run());
+        } else {
+            builder.setNegativeButton(R.string.cancel, null);
+        }
+        builder.show();
     }
 
     // endregion

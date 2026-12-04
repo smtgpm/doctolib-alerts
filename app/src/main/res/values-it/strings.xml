@@ -164,4 +164,10 @@
     <string name="error_http">Doctolib ha risposto con un errore (%1$s).</string>
     <string name="error_address">Doctolib non ha trovato questo indirizzo.</string>
     <string name="error_generic">Non riuscito: %1$s</string>
+    <string name="motive_filter_hint">Tipo di appuntamento (facoltativo), es. prima seduta</string>
+    <string name="motive_to_check">Motivo: uno con «%1$s», verificato all\'aggiunta</string>
+    <string name="finding_motives">Ricerca dei motivi corrispondenti…</string>
+    <string name="no_motive_match">Nessun motivo con «%1$s» per: %2$s. Non verranno aggiunti.</string>
+    <string name="no_motive_match_all">Nessuno di questi professionisti offre un motivo con «%1$s»: %2$s.</string>
+    <string name="skip">Salta</string>
 </resources>

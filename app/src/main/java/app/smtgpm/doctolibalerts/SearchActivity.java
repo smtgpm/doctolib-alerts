@@ -1,6 +1,7 @@
 package app.smtgpm.doctolibalerts;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -55,6 +56,8 @@ public final class SearchActivity extends Activity {
     private TextView whereStatus;
     private LinearLayout whereSuggestions;
     private TextView whereChosen;
+    /** Words the visit motive must hold, e.g. "première ostéo"; optional. */
+    private EditText motiveFilter;
     private LinearLayout whereBody;
     private LinearLayout addBar;
     private DoctolibApi.Place place;
@@ -144,6 +147,10 @@ public final class SearchActivity extends Activity {
             selected.clear();
             updateAddButton();
             focus(where);
+        });
+        motiveFilter = Ui.field(this, whereSection, getString(R.string.motive_filter_hint), null, InputType.TYPE_CLASS_TEXT);
+        onTyping(motiveFilter, query -> {
+            if (!loaded.isEmpty()) showResults();
         });
         band.addView(whereSection);
         screen.addView(band);
@@ -473,7 +480,9 @@ public final class SearchActivity extends Activity {
                         : String.format(Locale.getDefault(), "%.1f km", hcp.distanceMeters / 1000));
             }
             text.append('\n').append(hcp.address != null ? hcp.address + ", " : "").append(hcp.city);
-            text.append('\n').append(getString(R.string.motive, hcp.visitMotiveName));
+            String filter = motiveQuery();
+            text.append('\n').append(filter.isEmpty() || DoctolibApi.matches(hcp.visitMotiveName, filter)
+                    ? getString(R.string.motive, hcp.visitMotiveName) : getString(R.string.motive_to_check, filter));
             if (hcp.allowNewPatients != null) {
                 text.append('\n').append(getString(hcp.allowNewPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
             }
@@ -518,11 +527,95 @@ public final class SearchActivity extends Activity {
                 : getString(alertId == null ? R.string.create_alert_with : R.string.add_to_alert, count));
     }
 
+    private String motiveQuery() {
+        return motiveFilter == null ? "" : motiveFilter.getText().toString().trim();
+    }
+
     private void addSelection() {
-        List<Alert.Practitioner> list = new ArrayList<>();
-        for (DoctolibApi.Hcp hcp : selected) list.add(hcp.toPractitioner());
         String city = place == null ? null : place.label.split(",")[place.label.split(",").length > 2 ? 1 : 0].trim();
-        save(list, specialty.name + (city == null || city.isEmpty() ? "" : " — " + city));
+        String filter = motiveQuery();
+        String name = specialty.name + (city == null || city.isEmpty() ? "" : " — " + city)
+                + (filter.isEmpty() ? "" : " (" + filter + ")");
+        List<DoctolibApi.Hcp> chosen = new ArrayList<>(selected);
+        if (filter.isEmpty()) {
+            List<Alert.Practitioner> list = new ArrayList<>();
+            for (DoctolibApi.Hcp hcp : chosen) list.add(hcp.toPractitioner());
+            save(list, name);
+            return;
+        }
+        // Doctolib's search shows one motive per practitioner; the others are on their profile.
+        CharSequence counts = summary.getText();
+        summary.setText(R.string.finding_motives);
+        request(summary, client -> {
+            List<Candidate> list = new ArrayList<>();
+            for (DoctolibApi.Hcp hcp : chosen) {
+                Candidate c = new Candidate(hcp);
+                if (!DoctolibApi.matches(hcp.visitMotiveName, filter)) {
+                    DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
+                    c.motives = link == null ? new ArrayList<>()
+                            : DoctolibApi.matching(DoctolibApi.practitioner(client, link).motives, filter);
+                }
+                list.add(c);
+            }
+            return list;
+        }, list -> {
+            showResults();
+            summary.setText(counts);
+            resolve(list, 0, new ArrayList<>(), new ArrayList<>(), filter, name);
+        });
+    }
+
+    /** A selected practitioner and, unless Doctolib's motive already fits, the motives that do. */
+    private static final class Candidate {
+        final DoctolibApi.Hcp hcp;
+        List<DoctolibApi.Motive> motives;
+
+        Candidate(DoctolibApi.Hcp hcp) {
+            this.hcp = hcp;
+        }
+    }
+
+    /** Picks each practitioner's motive, asking only when several fit; then saves. */
+    private void resolve(List<Candidate> list, int i, List<Alert.Practitioner> found, List<String> missing,
+                         String filter, String name) {
+        if (isFinishing()) return;
+        if (i == list.size()) {
+            String names = String.join(", ", missing);
+            if (found.isEmpty()) {
+                new AlertDialog.Builder(this).setMessage(getString(R.string.no_motive_match_all, filter, names))
+                        .setPositiveButton(R.string.ok, null).show();
+            } else if (!missing.isEmpty()) {
+                new AlertDialog.Builder(this).setMessage(getString(R.string.no_motive_match, filter, names))
+                        .setPositiveButton(R.string.ok, (d, w) -> save(found, name))
+                        .setNegativeButton(R.string.cancel, null).show();
+            } else {
+                save(found, name);
+            }
+            return;
+        }
+        Candidate c = list.get(i);
+        Runnable next = () -> resolve(list, i + 1, found, missing, filter, name);
+        if (c.motives == null) {
+            found.add(c.hcp.toPractitioner());
+            next.run();
+        } else if (c.motives.isEmpty()) {
+            missing.add(c.hcp.name);
+            next.run();
+        } else if (c.motives.size() == 1) {
+            found.add(withMotive(c.hcp, c.motives.get(0)));
+            next.run();
+        } else {
+            Ui.pickMotive(this, getString(R.string.motive_title, c.hcp.name), c.motives, 0, motive -> {
+                found.add(withMotive(c.hcp, motive));
+                next.run();
+            }, next);
+        }
+    }
+
+    private static Alert.Practitioner withMotive(DoctolibApi.Hcp hcp, DoctolibApi.Motive motive) {
+        Alert.Practitioner p = hcp.toPractitioner();
+        Ui.setMotive(p, motive);
+        return p;
     }
 
     /** Adds the practitioners to the alert, or creates one with them (asking its name and period). */

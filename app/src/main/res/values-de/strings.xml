@@ -157,4 +157,10 @@
     <string name="error_http">Doctolib hat mit einem Fehler geantwortet (%1$s).</string>
     <string name="error_address">Doctolib konnte diese Adresse nicht finden.</string>
     <string name="error_generic">Fehlgeschlagen: %1$s</string>
+    <string name="motive_filter_hint">Terminart (optional), z. B. Erstbehandlung</string>
+    <string name="motive_to_check">Besuchsgrund: einer mit „%1$s“, beim Hinzufügen geprüft</string>
+    <string name="finding_motives">Passende Besuchsgründe werden gesucht…</string>
+    <string name="no_motive_match">Kein Besuchsgrund mit „%1$s“ bei: %2$s. Sie werden nicht hinzugefügt.</string>
+    <string name="no_motive_match_all">Keiner dieser Behandler bietet einen Besuchsgrund mit „%1$s“ an: %2$s.</string>
+    <string name="skip">Überspringen</string>
 </resources>

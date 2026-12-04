@@ -7,11 +7,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -60,6 +62,32 @@ final class DoctolibApi {
         String path = "/" + segments.get(0) + "/" + segments.get(1) + "/" + slug
                 + (pid != null ? "?pid=" + pid : "");
         return new ProfileLink(slug, practice, path);
+    }
+
+    /** The profile behind a stored path (/<speciality>/<city>/<profile>), at one practice or all. */
+    static ProfileLink profile(String path, Long practiceId) {
+        ProfileLink link = path == null ? null : parseLink("https://www.doctolib.fr" + path);
+        return link == null ? null : new ProfileLink(link.slug, practiceId, link.path);
+    }
+
+    /** Whether the motive's name holds every word of the query, ignoring accents and case. */
+    static boolean matches(String name, String query) {
+        if (name == null) return false;
+        String folded = fold(name);
+        for (String word : fold(query).split("[^\\p{L}\\p{N}]+")) {
+            if (!word.isEmpty() && !folded.contains(word)) return false;
+        }
+        return true;
+    }
+
+    static List<Motive> matching(List<Motive> motives, String query) {
+        List<Motive> list = new ArrayList<>();
+        for (Motive m : motives) if (matches(m.name, query)) list.add(m);
+        return list;
+    }
+
+    private static String fold(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     static final class Motive {

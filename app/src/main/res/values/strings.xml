@@ -165,4 +165,10 @@
     <string name="error_http">Doctolib answered with an error (%1$s).</string>
     <string name="error_address">Doctolib could not locate this address.</string>
     <string name="error_generic">Failed: %1$s</string>
+    <string name="motive_filter_hint">Type of appointment (optional), e.g. first session</string>
+    <string name="motive_to_check">Reason for visit: one with “%1$s”, checked when added</string>
+    <string name="finding_motives">Looking for the matching reasons for visit…</string>
+    <string name="no_motive_match">No reason for visit with “%1$s” at: %2$s. They will not be added.</string>
+    <string name="no_motive_match_all">None of these practitioners offers a reason for visit with “%1$s”: %2$s.</string>
+    <string name="skip">Skip</string>
 </resources>

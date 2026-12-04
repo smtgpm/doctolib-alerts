@@ -197,7 +197,11 @@ public final class AlertActivity extends Activity {
         name.setTextColor(Ui.BLUE);
         info.addView(name);
         if (p.detail != null && !p.detail.isEmpty()) info.addView(Ui.hint(this, p.detail));
-        info.addView(Ui.hint(this, getString(R.string.motive, p.telehealth ? getString(R.string.motive_video, p.visitMotiveName) : p.visitMotiveName)));
+        LinearLayout motive = Ui.row(this);
+        motive.addView(Ui.hint(this, getString(R.string.motive, p.telehealth ? getString(R.string.motive_video, p.visitMotiveName) : p.visitMotiveName)),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        if (p.link != null) motive.addView(Ui.small(this, getString(R.string.change), v -> changeMotive(p)));
+        info.addView(motive);
 
         OffsetDateTime slot = slot(p);
         if (p.lastError == null && slot != null && slot.isBefore(end)) {
@@ -235,6 +239,43 @@ public final class AlertActivity extends Activity {
                 .show()));
         card.addView(actions);
         return card;
+    }
+
+    /** Another visit motive of the same practitioner, at the same practice. */
+    private void changeMotive(Alert.Practitioner p) {
+        DoctolibApi.ProfileLink link = DoctolibApi.profile(p.link,
+                p.practiceIds.size() == 1 ? p.practiceIds.get(0) : null);
+        if (link == null) {
+            Ui.toast(this, getString(R.string.no_profile_link));
+            return;
+        }
+        Ui.toast(this, getString(R.string.reading_profile));
+        Ui.withDoctolib(this, client -> DoctolibApi.practitioner(client, link), practitioner -> {
+            if (practitioner.motives.isEmpty()) {
+                Ui.toast(this, getString(R.string.no_bookable_motive));
+                return;
+            }
+            Ui.pickMotive(this, getString(R.string.motive_title, p.name), practitioner.motives, p.visitMotiveId, motive -> {
+                Alert stored = store.get(alertId);
+                if (stored == null || motive.id == p.visitMotiveId) return;
+                Alert.Practitioner changed = null;
+                for (Alert.Practitioner x : stored.practitioners) if (x.id.equals(p.id)) changed = x;
+                if (changed == null) return;
+                Alert.Practitioner candidate = new Alert.Practitioner();
+                Ui.setMotive(candidate, motive);
+                for (Alert.Practitioner x : stored.practitioners) {
+                    if (x != changed && x.sameAs(candidate)) {
+                        Ui.toast(this, getString(R.string.already_in_alert));
+                        return;
+                    }
+                }
+                Ui.setMotive(changed, motive);
+                stored.lastNotified = null;
+                store.put(stored);
+                refresh();
+                CheckJobService.runNow(this);
+            }, null);
+        });
     }
 
     private void addByLink() {

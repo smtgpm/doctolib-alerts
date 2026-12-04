@@ -164,4 +164,10 @@
     <string name="error_http">Doctolib a répondu par une erreur (%1$s).</string>
     <string name="error_address">Doctolib n\'a pas pu localiser cette adresse.</string>
     <string name="error_generic">Échec : %1$s</string>
+    <string name="motive_filter_hint">Type de rendez-vous (facultatif), ex. première séance</string>
+    <string name="motive_to_check">Motif : celui contenant « %1$s », vérifié à l\'ajout</string>
+    <string name="finding_motives">Recherche des motifs correspondants…</string>
+    <string name="no_motive_match">Aucun motif contenant « %1$s » chez : %2$s. Ils ne seront pas ajoutés.</string>
+    <string name="no_motive_match_all">Aucun de ces praticiens ne propose de motif contenant « %1$s » : %2$s.</string>
+    <string name="skip">Passer</string>
 </resources>
