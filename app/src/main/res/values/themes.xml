@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colours close to Doctolib's: navy bars, blue actions, light grey-blue background. -->
+    <style name="AppTheme.Base" parent="@android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#00264C</item>
+        <item name="android:colorPrimaryDark">#00264C</item>
+        <item name="android:colorAccent">#107ACA</item>
+        <item name="android:colorControlActivated">#107ACA</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">#00264C</item>
+        <item name="android:textColorPrimary">#00264C</item>
+        <item name="android:textColorSecondary">#4F6175</item>
+        <item name="android:textColorHint">#7A8A9C</item>
+        <item name="android:alertDialogTheme">@style/AppTheme.Dialog</item>
+        <item name="android:datePickerDialogTheme">@style/AppTheme.Dialog</item>
+    </style>
+
+    <style name="AppTheme.Dialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorPrimary">#00264C</item>
+        <item name="android:colorAccent">#107ACA</item>
+        <item name="android:colorControlActivated">#107ACA</item>
+        <item name="android:textColorPrimary">#00264C</item>
+        <item name="android:textColorSecondary">#4F6175</item>
+    </style>
+
+    <style name="AppTheme" parent="AppTheme.Base" />
+
+    <color name="background">#F2F5F9</color>
+</resources>
