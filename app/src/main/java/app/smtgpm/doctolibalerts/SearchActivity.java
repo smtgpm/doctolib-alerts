@@ -1,5 +1,6 @@
 package app.smtgpm.doctolibalerts;
 
+import android.content.Context;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -37,6 +38,11 @@ import java.util.function.Consumer;
  * Opened from an alert, the selection is added to it; otherwise it starts a new alert.
  */
 public final class SearchActivity extends Activity {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.wrap(base));
+    }
+
     private static final long TYPING_DELAY_MS = 350;
 
     private final ExecutorService doctolib = Executors.newSingleThreadExecutor();

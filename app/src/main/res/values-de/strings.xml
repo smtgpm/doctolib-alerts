@@ -163,4 +163,6 @@
     <string name="no_motive_match">Kein Besuchsgrund mit „%1$s“ bei: %2$s. Sie werden nicht hinzugefügt.</string>
     <string name="no_motive_match_all">Keiner dieser Behandler bietet einen Besuchsgrund mit „%1$s“ an: %2$s.</string>
     <string name="skip">Überspringen</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Sprache des Telefons</string>
 </resources>

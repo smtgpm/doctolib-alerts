@@ -25,6 +25,11 @@ import java.util.List;
 
 /** One alert: its period and its practitioners. */
 public final class AlertActivity extends Activity {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.wrap(base));
+    }
+
     static final String EXTRA_ID = "alert";
 
     private Alert.Store store;

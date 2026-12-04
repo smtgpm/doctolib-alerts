@@ -171,4 +171,6 @@
     <string name="no_motive_match">No reason for visit with “%1$s” at: %2$s. They will not be added.</string>
     <string name="no_motive_match_all">None of these practitioners offers a reason for visit with “%1$s”: %2$s.</string>
     <string name="skip">Skip</string>
+    <string name="language">Language</string>
+    <string name="language_system">Phone language</string>
 </resources>

@@ -33,6 +33,11 @@ import java.util.List;
 
 /** The list of alerts, the setup checks, and the target of Doctolib's "Share" button. */
 public final class MainActivity extends Activity {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.wrap(base));
+    }
+
     static final String ACTION_CHECKED = "app.smtgpm.doctolibalerts.CHECKED";
     private static final int[] INTERVALS = {30, 60, 360};
     /** JobScheduler does not run periodic jobs more often. */
@@ -152,6 +157,10 @@ public final class MainActivity extends Activity {
         showInterval();
         intervalRow.addView(interval);
         settings.addView(intervalRow);
+        LinearLayout languageRow = Ui.row(this);
+        languageRow.addView(Ui.text(this, getString(R.string.language)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        languageRow.addView(Ui.small(this, Language.name(this, Language.current(this)) + " ▾", v -> chooseLanguage()));
+        settings.addView(languageRow);
         settings.addView(Ui.hint(this, getString(R.string.settings_hint)));
         body.addView(settings);
 
@@ -222,6 +231,24 @@ public final class MainActivity extends Activity {
         store.setIntervalMinutes(minutes);
         CheckJobService.schedule(this);
         showInterval();
+    }
+
+    private void chooseLanguage() {
+        String current = Language.current(this);
+        String[] names = new String[Language.TAGS.length];
+        int checked = 0;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = Language.name(this, Language.TAGS[i]);
+            if (Language.TAGS[i].equals(current)) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.language)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    if (!Language.TAGS[which].equals(current)) Language.set(this, Language.TAGS[which]);
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     /** 30 min, 1 h, 6 h, or a custom interval. */

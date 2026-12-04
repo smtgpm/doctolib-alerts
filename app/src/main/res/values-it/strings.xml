@@ -170,4 +170,6 @@
     <string name="no_motive_match">Nessun motivo con «%1$s» per: %2$s. Non verranno aggiunti.</string>
     <string name="no_motive_match_all">Nessuno di questi professionisti offre un motivo con «%1$s»: %2$s.</string>
     <string name="skip">Salta</string>
+    <string name="language">Lingua</string>
+    <string name="language_system">Lingua del telefono</string>
 </resources>

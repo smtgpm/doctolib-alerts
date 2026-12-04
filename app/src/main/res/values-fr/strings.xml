@@ -170,4 +170,6 @@
     <string name="no_motive_match">Aucun motif contenant « %1$s » chez : %2$s. Ils ne seront pas ajoutés.</string>
     <string name="no_motive_match_all">Aucun de ces praticiens ne propose de motif contenant « %1$s » : %2$s.</string>
     <string name="skip">Passer</string>
+    <string name="language">Langue</string>
+    <string name="language_system">Langue du téléphone</string>
 </resources>

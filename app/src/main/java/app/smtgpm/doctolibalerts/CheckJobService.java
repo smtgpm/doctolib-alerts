@@ -11,6 +11,11 @@ import java.util.concurrent.TimeUnit;
 
 /** Periodic check, run by the system even when neither app is open. */
 public final class CheckJobService extends JobService {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.wrap(base));
+    }
+
     private static final int PERIODIC_JOB = 1;
     private static final int NOW_JOB = 2;
 
