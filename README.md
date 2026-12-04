@@ -5,6 +5,15 @@ being open. It runs no search of its own: every request goes through the Doctoli
 the **Availability service** patch of [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm), which executes
 Doctolib's own search requests with the app's session.
 
+<p>
+  <img src="docs/screenshots/home.png" alt="Alerts" width="250">
+  <img src="docs/screenshots/search.png" alt="Doctolib's suggestions" width="250">
+  <img src="docs/screenshots/address.png" alt="Address" width="250">
+</p>
+
+The app is in English, French, German, Italian and Dutch. It searches Doctolib France
+(doctolib.fr) only, like the patched app.
+
 ## Alerts
 
 An alert is a named group of practitioners and a period:
@@ -70,3 +79,7 @@ signs it and publishes it as a GitHub release. It needs the repository secret
 | `AlertActivity` | One alert: period, practitioners. |
 | `SearchActivity` | Search with Doctolib's suggestions and selection of results. |
 | `Ui` | Layout helpers, period dialog, profile link → visit motive. |
+
+## License
+
+[GPL-3.0](LICENSE), like [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm).
