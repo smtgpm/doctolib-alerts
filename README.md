@@ -14,6 +14,68 @@ Doctolib's own search requests with the app's session.
 The app is in English, French, German, Italian and Dutch. It searches Doctolib France
 (doctolib.fr) only, like the patched app.
 
+## Installation
+
+Two apps are needed: Doctolib patched with [Morphe](https://morphe.software), which runs the
+requests, and Doctolib alerts. Both must be in the same Android profile (not one in a work
+profile and the other outside).
+
+### 1. Patch Doctolib with Morphe
+
+1. Install **Morphe Manager** from [morphe.software](https://morphe.software).
+2. Add the patch source: open
+   [this link](https://morphe.software/add-source?github=smtgpm/morphe-patches-smtgpm) on the
+   phone, or in Morphe Manager add `https://github.com/smtgpm/morphe-patches-smtgpm` as a patch
+   source.
+3. Get the Doctolib **XAPK** (`fr.doctolib.www`), version **5.19.0** arm64-v8a, from APKPure.
+   Newer versions can be patched as experimental: a patch that can't find its target stops with
+   the reason.
+4. In Morphe Manager, patch an app from storage and pick the XAPK.
+5. Patch selection:
+
+   | Patch | Default | |
+   |---|---|---|
+   | Disable analytics and tracking | on | |
+   | Refuse cookies and consent | on | |
+   | Disable AI features | on | |
+   | Disable over-the-air updates | on | Keeps the patched app as it is. |
+   | **Availability service** | **off** | **Turn it on**: it is what this app talks to. Keep the default of its option `allowedCertificates` (the certificate of the released APKs). |
+   | Log network requests | off | Leave off: it writes your health data to the system log. |
+
+6. **Uninstall the original Doctolib**: the patched app is signed differently, so Android does not
+   install it over the Play Store one. Then install the patched app and sign in again (your
+   appointments and documents are on your account, not on the phone).
+7. The Play Store no longer updates Doctolib. To update, patch the newer version the same way;
+   Morphe Manager signs it with the same key, so it installs over the previous one.
+
+### 2. Install Doctolib alerts
+
+Download the APK of the [latest release](https://github.com/smtgpm/doctolib-alerts/releases/latest)
+on the phone and open it (allow installing from your browser or file manager when Android asks).
+
+### 3. First launch
+
+The home screen shows a yellow banner for each thing that still prevents alerts from working,
+with a button to fix it:
+
+- **Doctolib not installed / not patched with Availability service**: see step 1.
+- **Notifications off**: allow them, or you will not be told about slots.
+- **Doctolib's battery usage**: the checks run inside Doctolib, and while the phone sleeps Android
+  cuts the network of apps that are battery-optimised. *Open* leads to Doctolib's battery page:
+  tap the text *Allow background usage* (not its switch), then choose *Unrestricted*.
+- **This app's battery optimisation**: turn it off so that checks are not spaced out.
+
+Then search a specialty and an address, tick the practitioners to watch, and choose the period.
+
+### Troubleshooting
+
+| Message | What to do |
+|---|---|
+| *Doctolib is not installed, or not patched with "Availability service"* | Patch Doctolib with Availability service turned on (step 1). |
+| *The installed Doctolib was patched with an older version of the patches* | Update the patch source in Morphe Manager and patch Doctolib again. |
+| *Doctolib refuses this app* | This app is signed with another key than the one in the patch option: use the released APK, or put your key's digest in `allowedCertificates` (see [Building](#building)). |
+| *Doctolib does not answer* / *Failed to fetch* in checks | Set Doctolib's battery usage to *Unrestricted* (step 3), and check the connection. |
+
 ## Alerts
 
 An alert is a named group of practitioners and a period:
@@ -37,15 +99,6 @@ Practitioners are added to an alert by:
 
 Checks run with `JobScheduler` every 30 minutes, 1 hour, 6 hours or a custom interval (15 minutes
 at least; the system may delay them), with a 1.5 s pause between two practitioners.
-
-## Setup
-
-1. In Morphe Manager, add the patch source `https://github.com/smtgpm/morphe-patches-smtgpm` and
-   patch Doctolib with **Availability service** (off by default) and the other patches you want.
-   Keep the default of its option `allowedCertificates`: it is the certificate of the released APKs.
-2. Install the APK of the [latest release](https://github.com/smtgpm/doctolib-alerts/releases/latest).
-3. Open the app and follow the banners: allow notifications, and set Doctolib's battery usage to
-   *Unrestricted* (Doctolib runs the requests, and Android cuts its network while the phone sleeps).
 
 ## Building
 
