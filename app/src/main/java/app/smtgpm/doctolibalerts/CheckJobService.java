@@ -6,6 +6,7 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 
 import java.util.concurrent.TimeUnit;
 
@@ -36,13 +37,17 @@ public final class CheckJobService extends JobService {
         context.getSystemService(JobScheduler.class).schedule(job);
     }
 
-    /** One check as soon as the network allows. */
+    /** One check right away (an expedited job: Android may otherwise wait a while). */
     static void runNow(Context context) {
-        JobInfo job = new JobInfo.Builder(NOW_JOB, new ComponentName(context, CheckJobService.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setOverrideDeadline(TimeUnit.SECONDS.toMillis(5))
-                .build();
-        context.getSystemService(JobScheduler.class).schedule(job);
+        JobInfo.Builder job = new JobInfo.Builder(NOW_JOB, new ComponentName(context, CheckJobService.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
+        if (Build.VERSION.SDK_INT >= 31) job.setExpedited(true);
+        else job.setOverrideDeadline(TimeUnit.SECONDS.toMillis(5));
+        JobScheduler scheduler = context.getSystemService(JobScheduler.class);
+        if (scheduler.schedule(job.build()) != JobScheduler.RESULT_SUCCESS && Build.VERSION.SDK_INT >= 31) {
+            // Out of expedited quota: a regular job.
+            scheduler.schedule(job.setExpedited(false).setOverrideDeadline(TimeUnit.SECONDS.toMillis(5)).build());
+        }
     }
 
     @Override
@@ -50,8 +55,22 @@ public final class CheckJobService extends JobService {
         checker = new Checker(this);
         running = true;
         sendBroadcast(new android.content.Intent(MainActivity.ACTION_CHECKED).setPackage(getPackageName()));
+        boolean manual = params.getJobId() == NOW_JOB;
+        long started = System.currentTimeMillis();
         worker = new Thread(() -> {
             boolean ok = checker.checkAll();
+            if (checker.checked > 0 || !ok) {
+                History.Entry entry = new History.Entry();
+                entry.time = started;
+                entry.manual = manual;
+                entry.practitioners = checker.checked;
+                entry.slots = checker.slots;
+                entry.failures = checker.failures;
+                entry.unreachable = !ok;
+                History.add(this, entry);
+                android.util.Log.i("DoctolibAlerts", "Check took " + (System.currentTimeMillis() - started)
+                        + " ms for " + entry.practitioners + " practitioners");
+            }
             running = false;
             sendBroadcast(new android.content.Intent(MainActivity.ACTION_CHECKED).setPackage(getPackageName()));
             jobFinished(params, !ok && params.getJobId() == NOW_JOB);

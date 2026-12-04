@@ -161,6 +161,10 @@ public final class MainActivity extends Activity {
         languageRow.addView(Ui.text(this, getString(R.string.language)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         languageRow.addView(Ui.small(this, Language.name(this, Language.current(this)) + " ▾", v -> chooseLanguage()));
         settings.addView(languageRow);
+        LinearLayout historyRow = Ui.row(this);
+        historyRow.addView(Ui.text(this, getString(R.string.history)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        historyRow.addView(Ui.small(this, getString(R.string.history_show), v -> showHistory()));
+        settings.addView(historyRow);
         settings.addView(Ui.hint(this, getString(R.string.settings_hint)));
         body.addView(settings);
 
@@ -231,6 +235,29 @@ public final class MainActivity extends Activity {
         store.setIntervalMinutes(minutes);
         CheckJobService.schedule(this);
         showInterval();
+    }
+
+    /** The last checks: when, how long, what they found. */
+    private void showHistory() {
+        java.util.List<History.Entry> entries = History.load(this);
+        StringBuilder text = new StringBuilder();
+        java.time.format.DateTimeFormatter when = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM HH:mm", java.util.Locale.getDefault());
+        for (History.Entry e : entries) {
+            if (text.length() > 0) text.append("\n\n");
+            text.append(java.time.Instant.ofEpochMilli(e.time).atZone(java.time.ZoneId.systemDefault()).format(when))
+                    .append(" · ").append(getString(e.manual ? R.string.history_manual : R.string.history_auto));
+            text.append('\n');
+            if (e.unreachable) text.append(getString(R.string.history_unreachable));
+            else {
+                text.append(getString(R.string.history_counts, e.practitioners, e.slots));
+                if (e.failures > 0) text.append(getString(R.string.history_failures, e.failures));
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.history)
+                .setMessage(entries.isEmpty() ? getString(R.string.history_empty) : text)
+                .setPositiveButton(R.string.ok, null)
+                .show();
     }
 
     private void chooseLanguage() {

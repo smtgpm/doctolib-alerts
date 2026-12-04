@@ -13,8 +13,11 @@ import java.util.Locale;
 /** Checks every enabled alert through Doctolib and notifies new slots. */
 final class Checker {
     private static final String TAG = "DoctolibAlerts";
-    /** Pause between two availability requests, to stay at the pace of someone browsing. */
-    private static final long PAUSE_MS = 1500;
+    /**
+     * Pause between two availability requests. Doctolib's own search page asks for the
+     * availabilities of its 20 results at once; one at a time with a pause is gentler.
+     */
+    private static final long PAUSE_MS = 300;
 
     /** Day and time of a slot, in the phone's language. */
     static DateTimeFormatter day() {
@@ -35,6 +38,10 @@ final class Checker {
     private final Context context;
     private final Alert.Store store;
     private volatile boolean stopped;
+    /** Counts of the last checkAll(), for the history. */
+    int checked;
+    int slots;
+    int failures;
 
     Checker(Context context) {
         this.context = context.getApplicationContext();
@@ -52,6 +59,7 @@ final class Checker {
             if (a.enabled && !a.isExpired() && !a.practitioners.isEmpty()) alerts.add(a);
         }
         if (alerts.isEmpty()) return true;
+        checked = slots = failures = 0;
         try (DoctolibClient client = new DoctolibClient(context)) {
             for (Alert alert : alerts) {
                 if (stopped) break;
@@ -73,6 +81,7 @@ final class Checker {
         for (Alert.Practitioner p : alert.practitioners) {
             if (stopped) return;
             p.lastCheck = System.currentTimeMillis();
+            checked++;
             try {
                 OffsetDateTime slot;
                 try {
@@ -91,9 +100,12 @@ final class Checker {
                 Log.w(TAG, "Availabilities of " + p.name + " failed: " + e.getMessage());
                 p.lastError = DoctolibClient.explain(context, e);
                 failures++;
+                this.failures++;
             }
+            Log.i(TAG, "Checked " + p.name + " in " + (System.currentTimeMillis() - p.lastCheck) + " ms");
             Thread.sleep(PAUSE_MS);
         }
+        slots += found.size();
         found.sort(Comparator.comparing(f -> f.slot));
         alert.lastCheck = System.currentTimeMillis();
 
