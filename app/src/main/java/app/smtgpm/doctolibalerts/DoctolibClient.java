@@ -130,7 +130,7 @@ final class DoctolibClient implements Closeable {
         }
     }
 
-    private void connect() throws IOException {
+    private synchronized void connect() throws IOException {
         if (service != null) return;
         if (!bound) {
             Intent intent = new Intent().setClassName(DOCTOLIB_PACKAGE, SERVICE);

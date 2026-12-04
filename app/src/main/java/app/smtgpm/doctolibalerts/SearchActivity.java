@@ -7,7 +7,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.drawable.ClipDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.Gravity;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -35,6 +39,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
@@ -86,8 +94,18 @@ public final class SearchActivity extends Activity {
     private final List<DoctolibApi.Hcp> selected = new ArrayList<>();
     private int notBookable;
     private Button motiveButton;
-    /** Each result's motives bookable online at its practice, once its profile was read. */
-    private final Map<DoctolibApi.Hcp, List<DoctolibApi.Motive>> profiles = new HashMap<>();
+    /** Fills the button from the left while the profiles are read. */
+    private ClipDrawable motiveFill;
+    private boolean readingProfiles;
+    /** What to do once the profiles being read are in. */
+    private final List<Runnable> afterProfiles = new ArrayList<>();
+    /**
+     * Motives bookable online of each profile read, by profile and practice; kept while the
+     * screen is open, so a new address does not read the same practitioners again.
+     */
+    private final Map<String, List<DoctolibApi.Motive>> profiles = new HashMap<>();
+    /** Profiles read at the same time: Doctolib's own search page loads its 20 results at once. */
+    private static final int PARALLEL_PROFILES = 4;
     /** The types of appointment to watch (motive names); empty: the one Doctolib's search picked. */
     private final Set<String> chosenMotives = new LinkedHashSet<>();
 
@@ -200,6 +218,11 @@ public final class SearchActivity extends Activity {
         summary = Ui.hint(this, "");
         resultsSection.addView(summary);
         motiveButton = Ui.secondary(this, "", v -> readProfiles(this::chooseMotives));
+        GradientDrawable border = Ui.rounded(this, 0x00000000, 8);
+        border.setStroke(Ui.dp(this, 1), Ui.BLUE);
+        motiveFill = new ClipDrawable(Ui.rounded(this, 0xFFB9D9F5, 8), Gravity.START, ClipDrawable.HORIZONTAL);
+        motiveButton.setBackground(Ui.ripple(this, new LayerDrawable(new Drawable[]{
+                Ui.rounded(this, 0xFFFFFFFF, 8), motiveFill, border}), 8));
         resultsSection.addView(motiveButton);
         updateMotiveButton();
         newPatientsOnly = new CheckBox(this);
@@ -434,7 +457,6 @@ public final class SearchActivity extends Activity {
         selected.clear();
         notBookable = 0;
         nextPage = 0;
-        profiles.clear();
         chosenMotives.clear();
         updateMotiveButton();
         results.removeAllViews();
@@ -572,7 +594,7 @@ public final class SearchActivity extends Activity {
     /** The chosen types of appointment the practitioner offers (none read yet: empty). */
     private List<DoctolibApi.Motive> motivesFor(DoctolibApi.Hcp hcp) {
         List<DoctolibApi.Motive> list = new ArrayList<>();
-        List<DoctolibApi.Motive> all = profiles.get(hcp);
+        List<DoctolibApi.Motive> all = profiles.get(profileKey(hcp));
         if (all == null || chosenMotives.isEmpty()) return list;
         for (DoctolibApi.Motive m : all) if (chosenMotives.contains(key(m))) list.add(m);
         return list;
@@ -591,46 +613,90 @@ public final class SearchActivity extends Activity {
      * per practitioner, the profile gives all those bookable online. One request per result.
      */
     private void readProfiles(Runnable done) {
+        afterProfiles.add(done);
+        if (readingProfiles) return;
         List<DoctolibApi.Hcp> missing = new ArrayList<>();
-        for (DoctolibApi.Hcp hcp : loaded) if (!profiles.containsKey(hcp)) missing.add(hcp);
+        for (DoctolibApi.Hcp hcp : loaded) if (!profiles.containsKey(profileKey(hcp))) missing.add(hcp);
         if (missing.isEmpty()) {
-            done.run();
+            profilesRead();
             return;
         }
-        CharSequence counts = summary.getText();
-        summary.setText(getString(R.string.reading_profiles, 0, missing.size()));
-        request(summary, client -> {
-            Map<DoctolibApi.Hcp, List<DoctolibApi.Motive>> read = new HashMap<>();
-            Exception failure = null;
-            for (int i = 0; i < missing.size(); i++) {
-                DoctolibApi.Hcp hcp = missing.get(i);
-                List<DoctolibApi.Motive> motives = new ArrayList<>();
-                try {
-                    DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
-                    if (link != null) motives = DoctolibApi.practitioner(client, link).motives;
-                } catch (Exception e) {
-                    Log.w("DoctolibAlerts", "Profile of " + hcp.name + " failed: " + e.getMessage());
-                    failure = e;
+        readingProfiles = true;
+        motiveButton.setEnabled(false);
+        more.setEnabled(false);
+        showProfileProgress(0, missing.size());
+        doctolib.execute(() -> {
+            Map<String, List<DoctolibApi.Motive>> read = new ConcurrentHashMap<>();
+            AtomicReference<Exception> failure = new AtomicReference<>();
+            AtomicInteger count = new AtomicInteger();
+            ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_PROFILES);
+            try {
+                if (client == null) client = new DoctolibClient(this);
+                DoctolibClient c = client;
+                for (DoctolibApi.Hcp hcp : missing) {
+                    pool.execute(() -> {
+                        List<DoctolibApi.Motive> motives = new ArrayList<>();
+                        try {
+                            if (!isFinishing()) {
+                                DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
+                                if (link != null) motives = DoctolibApi.practitioner(c, link).motives;
+                            }
+                        } catch (Exception e) {
+                            Log.w("DoctolibAlerts", "Profile of " + hcp.name + " failed: " + e.getMessage());
+                            failure.set(e);
+                        }
+                        read.put(profileKey(hcp), motives);
+                        int n = count.incrementAndGet();
+                        main.post(() -> showProfileProgress(n, missing.size()));
+                    });
                 }
-                read.put(hcp, motives);
-                int n = i + 1;
-                main.post(() -> summary.setText(getString(R.string.reading_profiles, n, missing.size())));
-                if (n < missing.size()) Thread.sleep(200);
+                pool.shutdown();
+                pool.awaitTermination(3, TimeUnit.MINUTES);
+            } catch (Exception e) {
+                failure.compareAndSet(null, e);
+                pool.shutdownNow();
             }
-            if (failure != null && missing.size() > 1 && read.values().stream().allMatch(List::isEmpty)) throw failure;
-            return read;
-        }, read -> {
-            profiles.putAll(read);
-            summary.setText(counts);
-            done.run();
+            // Every profile failed: Doctolib is not reachable, say so rather than show no motive.
+            boolean failed = failure.get() != null && read.values().stream().allMatch(List::isEmpty);
+            Exception error = failure.get();
+            main.post(() -> {
+                if (isFinishing()) return;
+                readingProfiles = false;
+                motiveFill.setLevel(0);
+                motiveButton.setEnabled(true);
+                more.setEnabled(true);
+                updateMotiveButton();
+                if (failed) {
+                    afterProfiles.clear();
+                    Ui.toast(this, DoctolibClient.explain(this, error));
+                    return;
+                }
+                profiles.putAll(read);
+                profilesRead();
+            });
         });
+    }
+
+    private static String profileKey(DoctolibApi.Hcp hcp) {
+        return hcp.link + "#" + hcp.practiceId;
+    }
+
+    private void profilesRead() {
+        List<Runnable> waiting = new ArrayList<>(afterProfiles);
+        afterProfiles.clear();
+        for (Runnable r : waiting) r.run();
+    }
+
+    private void showProfileProgress(int done, int total) {
+        motiveButton.setText(getString(R.string.reading_profiles, done, total));
+        motiveFill.setLevel(total == 0 ? 0 : 10000 * done / total);
     }
 
     /** All the types of appointment of the loaded results, most offered first, to tick. */
     private void chooseMotives() {
         Map<String, Integer> offeredBy = new HashMap<>();
         for (DoctolibApi.Hcp hcp : loaded) {
-            List<DoctolibApi.Motive> motives = profiles.get(hcp);
+            List<DoctolibApi.Motive> motives = profiles.get(profileKey(hcp));
             if (motives == null) continue;
             Set<String> names = new HashSet<>();
             for (DoctolibApi.Motive m : motives) names.add(key(m));
