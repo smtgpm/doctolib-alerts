@@ -27,10 +27,11 @@ profile and the other outside).
    [this link](https://morphe.software/add-source?github=smtgpm/morphe-patches-smtgpm) on the
    phone, or in Morphe Manager add `https://github.com/smtgpm/morphe-patches-smtgpm` as a patch
    source.
-3. Get the Doctolib **XAPK** (`fr.doctolib.www`), version **5.19.0** arm64-v8a, from APKPure.
+3. Download the Doctolib **APKM bundle** (`fr.doctolib.www`), version **5.19.0**, from
+   [APKMirror](https://www.apkmirror.com/apk/doctolib/doctolib-prise-de-rendez-vous-en-ligne/doctolib-your-health-partner-5-19-0-release/).
    Newer versions can be patched as experimental: a patch that can't find its target stops with
    the reason.
-4. In Morphe Manager, patch an app from storage and pick the XAPK.
+4. In Morphe Manager, patch an app from storage and pick the `.apkm` file.
 5. Patch selection:
 
    | Patch | Default | |
