@@ -40,7 +40,7 @@ jobs:
             exit 1
           fi
           keytool -list -keystore alerts.keystore -storepass "${{ secrets.ALERTS_KEYSTORE_PASSWORD || 'morphe' }}" > /dev/null \
-            || { echo "::error::ALERTS_KEYSTORE_BASE64 is not a valid keystore (or the password is wrong)."; exit 1; }
+            || { echo "::error::ALERTS_KEYSTORE_BASE64 is not the expected keystore, or ALERTS_KEYSTORE_PASSWORD is wrong. Secret: ${#CLEAN} base64 characters, SHA-256 starting $(printf '%s' "$CLEAN" | sha256sum | cut -c1-12); expected 3448 characters, 39065aee399c. Password secret set: ${{ secrets.ALERTS_KEYSTORE_PASSWORD != '' }}."; exit 1; }
 
       - name: Build
         env:
