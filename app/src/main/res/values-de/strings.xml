@@ -157,11 +157,6 @@
     <string name="error_http">Doctolib hat mit einem Fehler geantwortet (%1$s).</string>
     <string name="error_address">Doctolib konnte diese Adresse nicht finden.</string>
     <string name="error_generic">Fehlgeschlagen: %1$s</string>
-    <string name="motive_filter_hint">Terminart (optional), z. B. Erstbehandlung</string>
-    <string name="motive_to_check">Besuchsgrund: einer mit „%1$s“, beim Hinzufügen geprüft</string>
-    <string name="finding_motives">Passende Besuchsgründe werden gesucht…</string>
-    <string name="no_motive_match">Kein Besuchsgrund mit „%1$s“ bei: %2$s. Sie werden nicht hinzugefügt.</string>
-    <string name="no_motive_match_all">Keiner dieser Behandler bietet einen Besuchsgrund mit „%1$s“ an: %2$s.</string>
     <string name="skip">Überspringen</string>
     <string name="language">Sprache</string>
     <string name="language_system">Sprache des Telefons</string>
@@ -173,4 +168,15 @@
     <string name="history_counts">%1$d geprüft · %2$d mit Termin</string>
     <string name="history_failures">\u0020· %1$d fehlgeschlagen</string>
     <string name="history_empty">Noch keine Prüfung.</string>
+    <string name="motive_type">Terminart: %1$s</string>
+    <string name="motive_type_any">Auswahl von Doctolib</string>
+    <string name="motive_types_count">%1$d Terminarten</string>
+    <string name="reading_profiles">Profile der Behandler werden gelesen… %1$d/%2$d</string>
+    <string name="motive_list_title">Angebotene Terminarten</string>
+    <string name="motive_list_hint">Aus den Profilen der %1$d geladenen Behandler; „20 weitere Ergebnisse anzeigen“ ergänzt die Liste. Eine oder mehrere ankreuzen.</string>
+    <string name="motive_list_filter">Filtern, z. B. erste, Osteo</string>
+    <string name="motive_offered">Bieten diese Terminart an: %1$d von %2$d</string>
+    <string name="no_motive_found">Keiner dieser Behandler bietet eine online buchbare Terminart an.</string>
+    <string name="apply">Anwenden</string>
+    <string name="clear_all">Alle löschen</string>
 </resources>

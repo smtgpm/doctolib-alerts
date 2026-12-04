@@ -164,11 +164,6 @@
     <string name="error_http">Doctolib ha risposto con un errore (%1$s).</string>
     <string name="error_address">Doctolib non ha trovato questo indirizzo.</string>
     <string name="error_generic">Non riuscito: %1$s</string>
-    <string name="motive_filter_hint">Tipo di appuntamento (facoltativo), es. prima seduta</string>
-    <string name="motive_to_check">Motivo: uno con «%1$s», verificato all\'aggiunta</string>
-    <string name="finding_motives">Ricerca dei motivi corrispondenti…</string>
-    <string name="no_motive_match">Nessun motivo con «%1$s» per: %2$s. Non verranno aggiunti.</string>
-    <string name="no_motive_match_all">Nessuno di questi professionisti offre un motivo con «%1$s»: %2$s.</string>
     <string name="skip">Salta</string>
     <string name="language">Lingua</string>
     <string name="language_system">Lingua del telefono</string>
@@ -180,4 +175,15 @@
     <string name="history_counts">%1$d controllati · %2$d con uno slot</string>
     <string name="history_failures">\u0020· %1$d non riusciti</string>
     <string name="history_empty">Nessun controllo per ora.</string>
+    <string name="motive_type">Tipo di appuntamento: %1$s</string>
+    <string name="motive_type_any">scelto da Doctolib</string>
+    <string name="motive_types_count">%1$d tipi</string>
+    <string name="reading_profiles">Lettura dei profili dei professionisti… %1$d/%2$d</string>
+    <string name="motive_list_title">Tipi di appuntamento offerti</string>
+    <string name="motive_list_hint">Dai profili dei %1$d professionisti caricati; «Mostra altri 20 risultati» completa l\'elenco. Selezionane uno o più.</string>
+    <string name="motive_list_filter">Filtra, es. prima, osteo</string>
+    <string name="motive_offered">Offrono questo tipo di appuntamento: %1$d su %2$d</string>
+    <string name="no_motive_found">Nessuno di questi professionisti offre un tipo di appuntamento prenotabile online.</string>
+    <string name="apply">Applica</string>
+    <string name="clear_all">Cancella tutto</string>
 </resources>

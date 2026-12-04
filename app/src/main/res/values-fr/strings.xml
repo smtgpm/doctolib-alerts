@@ -164,11 +164,6 @@
     <string name="error_http">Doctolib a répondu par une erreur (%1$s).</string>
     <string name="error_address">Doctolib n\'a pas pu localiser cette adresse.</string>
     <string name="error_generic">Échec : %1$s</string>
-    <string name="motive_filter_hint">Type de rendez-vous (facultatif), ex. première séance</string>
-    <string name="motive_to_check">Motif : celui contenant « %1$s », vérifié à l\'ajout</string>
-    <string name="finding_motives">Recherche des motifs correspondants…</string>
-    <string name="no_motive_match">Aucun motif contenant « %1$s » chez : %2$s. Ils ne seront pas ajoutés.</string>
-    <string name="no_motive_match_all">Aucun de ces praticiens ne propose de motif contenant « %1$s » : %2$s.</string>
     <string name="skip">Passer</string>
     <string name="language">Langue</string>
     <string name="language_system">Langue du téléphone</string>
@@ -180,4 +175,15 @@
     <string name="history_counts">%1$d vérifiés · %2$d avec un créneau</string>
     <string name="history_failures">\u0020· %1$d en échec</string>
     <string name="history_empty">Aucune vérification pour l\'instant.</string>
+    <string name="motive_type">Type de rendez-vous : %1$s</string>
+    <string name="motive_type_any">au choix de Doctolib</string>
+    <string name="motive_types_count">%1$d types</string>
+    <string name="reading_profiles">Lecture des fiches des praticiens… %1$d/%2$d</string>
+    <string name="motive_list_title">Types de rendez-vous proposés</string>
+    <string name="motive_list_hint">D\'après les fiches des %1$d praticiens chargés ; « Afficher 20 résultats de plus » complète la liste. Cochez-en un ou plusieurs.</string>
+    <string name="motive_list_filter">Filtrer, ex. première, ostéo</string>
+    <string name="motive_offered">Proposent ce type de rendez-vous : %1$d sur %2$d</string>
+    <string name="no_motive_found">Aucun de ces praticiens ne propose de type de rendez-vous réservable en ligne.</string>
+    <string name="apply">Appliquer</string>
+    <string name="clear_all">Tout effacer</string>
 </resources>

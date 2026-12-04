@@ -165,11 +165,6 @@
     <string name="error_http">Doctolib answered with an error (%1$s).</string>
     <string name="error_address">Doctolib could not locate this address.</string>
     <string name="error_generic">Failed: %1$s</string>
-    <string name="motive_filter_hint">Type of appointment (optional), e.g. first session</string>
-    <string name="motive_to_check">Reason for visit: one with “%1$s”, checked when added</string>
-    <string name="finding_motives">Looking for the matching reasons for visit…</string>
-    <string name="no_motive_match">No reason for visit with “%1$s” at: %2$s. They will not be added.</string>
-    <string name="no_motive_match_all">None of these practitioners offers a reason for visit with “%1$s”: %2$s.</string>
     <string name="skip">Skip</string>
     <string name="language">Language</string>
     <string name="language_system">Phone language</string>
@@ -181,4 +176,15 @@
     <string name="history_counts">%1$d checked · %2$d with a slot</string>
     <string name="history_failures">\u0020· %1$d failed</string>
     <string name="history_empty">No check yet.</string>
+    <string name="motive_type">Type of appointment: %1$s</string>
+    <string name="motive_type_any">Doctolib\'s pick</string>
+    <string name="motive_types_count">%1$d types</string>
+    <string name="reading_profiles">Reading the practitioners\' profiles… %1$d/%2$d</string>
+    <string name="motive_list_title">Types of appointment offered</string>
+    <string name="motive_list_hint">From the profiles of the %1$d practitioners loaded; “Show 20 more results” adds to the list. Tick one or more.</string>
+    <string name="motive_list_filter">Filter, e.g. first, osteo</string>
+    <string name="motive_offered">Offer this type of appointment: %1$d of %2$d</string>
+    <string name="no_motive_found">None of these practitioners offers a type of appointment that can be booked online.</string>
+    <string name="apply">Apply</string>
+    <string name="clear_all">Clear all</string>
 </resources>

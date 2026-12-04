@@ -6,13 +6,20 @@ the **Availability service** patch of [morphe-patches-smtgpm](https://github.com
 Doctolib's own search requests with the app's session.
 
 <p>
-  <img src="docs/screenshots/home.png" alt="Alerts" width="250">
-  <img src="docs/screenshots/search.png" alt="Doctolib's suggestions" width="250">
-  <img src="docs/screenshots/address.png" alt="Address" width="250">
+  <img src="docs/screenshots/home.png" alt="Alerts" width="200">
+  <img src="docs/screenshots/search.png" alt="Doctolib's suggestions" width="200">
+  <img src="docs/screenshots/address.png" alt="Address" width="200">
+  <img src="docs/screenshots/motives.png" alt="Types of appointment" width="200">
 </p>
 
-The app is in English, French, German, Italian and Dutch. It searches Doctolib France
-(doctolib.fr) only, like the patched app.
+The app is in English, French, German, Italian and Dutch (Settings → Language). It searches
+Doctolib France (doctolib.fr) only, like the patched app.
+
+> [!WARNING]
+> Not affiliated with Doctolib. Every check is a request made by your Doctolib app, with its
+> session, so while you are signed in it is made as your account. I have no idea whether Doctolib
+> can notice it, or whether it can affect your account (a warning, a block, a suspension). Use it
+> at your own risk, and prefer a long check interval with few practitioners.
 
 ## Installation
 
@@ -87,7 +94,7 @@ An alert is a named group of practitioners and a period:
 
 You are notified when one of its practitioners has a free slot in that period, and again only
 when the set of practitioners/days changes. Tapping the notification opens the earliest one in
-Doctolib; "Voir l'alerte" opens the alert. Alerts whose period is over are no longer checked.
+Doctolib; "View the alert" opens it. Alerts whose period is over are no longer checked.
 
 Practitioners are added to an alert by:
 
@@ -95,11 +102,19 @@ Practitioners are added to an alert by:
   address and pick one of Doctolib's places (that validates it). The results come closest first,
   20 at a time, with their distance, visit motive and whether they take new patients; tick the
   ones to watch. Picking a practitioner or practice in the suggestions adds it directly.
+- **Type of appointment** (optional, in the search): Doctolib's search gives one visit motive
+  per practitioner, often not the one you need (a follow-up, a massage). The button reads the
+  profiles of the results loaded (one request each, once) and lists every motive they offer,
+  most offered first, with a filter field; tick one or more ("First session of physiotherapy",
+  "First consultation of physiotherapy"…). Only the practitioners offering one of them are then
+  shown, each with the matching motive.
 - **Link**: paste a profile link, or use Doctolib's Share button → *Doctolib alerts*, then pick
-  the visit motive.
+  the visit motive. The motive of a practitioner already in an alert can be changed with the
+  "Change" link next to it.
 
 Checks run with `JobScheduler` every 30 minutes, 1 hour, 6 hours or a custom interval (15 minutes
-at least; the system may delay them), with a 1.5 s pause between two practitioners.
+at least; the system may delay them), with a 0.3 s pause between two practitioners. "Check"
+starts one right away. Settings → Check history lists the last 30 checks.
 
 ## Building
 

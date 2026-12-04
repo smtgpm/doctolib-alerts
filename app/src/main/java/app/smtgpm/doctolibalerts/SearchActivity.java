@@ -26,8 +26,13 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -62,8 +67,6 @@ public final class SearchActivity extends Activity {
     private TextView whereStatus;
     private LinearLayout whereSuggestions;
     private TextView whereChosen;
-    /** Words the visit motive must hold, e.g. "première ostéo"; optional. */
-    private EditText motiveFilter;
     private LinearLayout whereBody;
     private LinearLayout addBar;
     private DoctolibApi.Place place;
@@ -82,6 +85,11 @@ public final class SearchActivity extends Activity {
     private final List<DoctolibApi.Hcp> loaded = new ArrayList<>();
     private final List<DoctolibApi.Hcp> selected = new ArrayList<>();
     private int notBookable;
+    private Button motiveButton;
+    /** Each result's motives bookable online at its practice, once its profile was read. */
+    private final Map<DoctolibApi.Hcp, List<DoctolibApi.Motive>> profiles = new HashMap<>();
+    /** The types of appointment to watch (motive names); empty: the one Doctolib's search picked. */
+    private final Set<String> chosenMotives = new LinkedHashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -154,10 +162,6 @@ public final class SearchActivity extends Activity {
             updateAddButton();
             focus(where);
         });
-        motiveFilter = Ui.field(this, whereSection, getString(R.string.motive_filter_hint), null, InputType.TYPE_CLASS_TEXT);
-        onTyping(motiveFilter, query -> {
-            if (!loaded.isEmpty()) showResults();
-        });
         band.addView(whereSection);
         screen.addView(band);
 
@@ -195,6 +199,9 @@ public final class SearchActivity extends Activity {
         resultsSection.addView(resultsTitle);
         summary = Ui.hint(this, "");
         resultsSection.addView(summary);
+        motiveButton = Ui.secondary(this, "", v -> readProfiles(this::chooseMotives));
+        resultsSection.addView(motiveButton);
+        updateMotiveButton();
         newPatientsOnly = new CheckBox(this);
         newPatientsOnly.setText(R.string.new_patients_only);
         newPatientsOnly.setTextColor(Ui.TEXT);
@@ -427,6 +434,9 @@ public final class SearchActivity extends Activity {
         selected.clear();
         notBookable = 0;
         nextPage = 0;
+        profiles.clear();
+        chosenMotives.clear();
+        updateMotiveButton();
         results.removeAllViews();
         resultsSection.setVisibility(View.VISIBLE);
         updateAddButton();
@@ -447,7 +457,9 @@ public final class SearchActivity extends Activity {
             more.setEnabled(true);
             summary.setText(getString(R.string.results_summary, result.total, loaded.size(),
                     notBookable > 0 ? getString(R.string.hidden_not_bookable, notBookable) : ""));
-            showResults();
+            // With types of appointment chosen, the new results are shown once their profiles are read.
+            if (chosenMotives.isEmpty()) showResults();
+            else readProfiles(this::showResults);
         });
     }
 
@@ -459,10 +471,18 @@ public final class SearchActivity extends Activity {
         results.removeAllViews();
         Alert alert = alertId == null ? null : store.get(alertId);
         int shown = 0;
+        boolean byMotive = !chosenMotives.isEmpty();
         for (DoctolibApi.Hcp hcp : loaded) {
-            if (newPatientsOnly.isChecked() && Boolean.FALSE.equals(hcp.allowNewPatients)) continue;
+            List<DoctolibApi.Motive> motives = motivesFor(hcp);
+            Boolean newPatients = hcp.allowNewPatients;
+            if (byMotive) {
+                if (motives.isEmpty()) continue;
+                newPatients = false;
+                for (DoctolibApi.Motive m : motives) newPatients |= m.newPatients;
+            }
+            if (newPatientsOnly.isChecked() && Boolean.FALSE.equals(newPatients)) continue;
             shown++;
-            Alert.Practitioner candidate = hcp.toPractitioner();
+            Alert.Practitioner candidate = motives.isEmpty() ? hcp.toPractitioner() : withMotive(hcp, motives.get(0));
             boolean already = false;
             if (alert != null) for (Alert.Practitioner p : alert.practitioners) already |= p.sameAs(candidate);
 
@@ -486,11 +506,15 @@ public final class SearchActivity extends Activity {
                         : String.format(Locale.getDefault(), "%.1f km", hcp.distanceMeters / 1000));
             }
             text.append('\n').append(hcp.address != null ? hcp.address + ", " : "").append(hcp.city);
-            String filter = motiveQuery();
-            text.append('\n').append(filter.isEmpty() || DoctolibApi.matches(hcp.visitMotiveName, filter)
-                    ? getString(R.string.motive, hcp.visitMotiveName) : getString(R.string.motive_to_check, filter));
-            if (hcp.allowNewPatients != null) {
-                text.append('\n').append(getString(hcp.allowNewPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
+            if (byMotive) {
+                List<String> names = new ArrayList<>();
+                for (DoctolibApi.Motive m : motives) names.add(key(m));
+                text.append('\n').append(getString(R.string.motive, String.join(" / ", names)));
+            } else {
+                text.append('\n').append(getString(R.string.motive, hcp.visitMotiveName));
+            }
+            if (newPatients != null) {
+                text.append('\n').append(getString(newPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
             }
             info.addView(Ui.hint(this, text));
             if (already) info.addView(Ui.slot(this, getString(R.string.already_in_alert_mark)));
@@ -519,6 +543,11 @@ public final class SearchActivity extends Activity {
             });
             results.addView(card);
         }
+        if (byMotive) {
+            TextView offered = Ui.hint(this, getString(R.string.motive_offered, shown, loaded.size()));
+            offered.setPadding(Ui.dp(this, 2), 0, 0, Ui.dp(this, 8));
+            results.addView(offered, 0);
+        }
         if (shown == 0 && !loaded.isEmpty()) {
             results.addView(Ui.hint(this, getString(R.string.no_result_filter)));
         }
@@ -533,86 +562,173 @@ public final class SearchActivity extends Activity {
                 : getString(alertId == null ? R.string.create_alert_with : R.string.add_to_alert, count));
     }
 
-    private String motiveQuery() {
-        return motiveFilter == null ? "" : motiveFilter.getText().toString().trim();
+    // region Types of appointment
+
+    /** A motive's name as listed, "(video)" added for video visits. */
+    private String key(DoctolibApi.Motive m) {
+        return m.telehealth ? getString(R.string.motive_video, m.name) : m.name;
     }
 
-    private void addSelection() {
-        String city = place == null ? null : place.label.split(",")[place.label.split(",").length > 2 ? 1 : 0].trim();
-        String filter = motiveQuery();
-        String name = specialty.name + (city == null || city.isEmpty() ? "" : " — " + city)
-                + (filter.isEmpty() ? "" : " (" + filter + ")");
-        List<DoctolibApi.Hcp> chosen = new ArrayList<>(selected);
-        if (filter.isEmpty()) {
-            List<Alert.Practitioner> list = new ArrayList<>();
-            for (DoctolibApi.Hcp hcp : chosen) list.add(hcp.toPractitioner());
-            save(list, name);
+    /** The chosen types of appointment the practitioner offers (none read yet: empty). */
+    private List<DoctolibApi.Motive> motivesFor(DoctolibApi.Hcp hcp) {
+        List<DoctolibApi.Motive> list = new ArrayList<>();
+        List<DoctolibApi.Motive> all = profiles.get(hcp);
+        if (all == null || chosenMotives.isEmpty()) return list;
+        for (DoctolibApi.Motive m : all) if (chosenMotives.contains(key(m))) list.add(m);
+        return list;
+    }
+
+    private void updateMotiveButton() {
+        String value;
+        if (chosenMotives.isEmpty()) value = getString(R.string.motive_type_any);
+        else if (chosenMotives.size() == 1) value = chosenMotives.iterator().next();
+        else value = getString(R.string.motive_types_count, chosenMotives.size());
+        motiveButton.setText(getString(R.string.motive_type, value) + " ▾");
+    }
+
+    /**
+     * Reads the profiles of the loaded results not read yet: Doctolib's search gives one motive
+     * per practitioner, the profile gives all those bookable online. One request per result.
+     */
+    private void readProfiles(Runnable done) {
+        List<DoctolibApi.Hcp> missing = new ArrayList<>();
+        for (DoctolibApi.Hcp hcp : loaded) if (!profiles.containsKey(hcp)) missing.add(hcp);
+        if (missing.isEmpty()) {
+            done.run();
             return;
         }
-        // Doctolib's search shows one motive per practitioner; the others are on their profile.
         CharSequence counts = summary.getText();
-        summary.setText(R.string.finding_motives);
+        summary.setText(getString(R.string.reading_profiles, 0, missing.size()));
         request(summary, client -> {
-            List<Candidate> list = new ArrayList<>();
-            for (DoctolibApi.Hcp hcp : chosen) {
-                Candidate c = new Candidate(hcp);
-                if (!DoctolibApi.matches(hcp.visitMotiveName, filter)) {
+            Map<DoctolibApi.Hcp, List<DoctolibApi.Motive>> read = new HashMap<>();
+            Exception failure = null;
+            for (int i = 0; i < missing.size(); i++) {
+                DoctolibApi.Hcp hcp = missing.get(i);
+                List<DoctolibApi.Motive> motives = new ArrayList<>();
+                try {
                     DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
-                    c.motives = link == null ? new ArrayList<>()
-                            : DoctolibApi.matching(DoctolibApi.practitioner(client, link).motives, filter);
+                    if (link != null) motives = DoctolibApi.practitioner(client, link).motives;
+                } catch (Exception e) {
+                    Log.w("DoctolibAlerts", "Profile of " + hcp.name + " failed: " + e.getMessage());
+                    failure = e;
                 }
-                list.add(c);
+                read.put(hcp, motives);
+                int n = i + 1;
+                main.post(() -> summary.setText(getString(R.string.reading_profiles, n, missing.size())));
+                if (n < missing.size()) Thread.sleep(200);
             }
-            return list;
-        }, list -> {
-            showResults();
+            if (failure != null && missing.size() > 1 && read.values().stream().allMatch(List::isEmpty)) throw failure;
+            return read;
+        }, read -> {
+            profiles.putAll(read);
             summary.setText(counts);
-            resolve(list, 0, new ArrayList<>(), new ArrayList<>(), filter, name);
+            done.run();
         });
     }
 
-    /** A selected practitioner and, unless Doctolib's motive already fits, the motives that do. */
-    private static final class Candidate {
-        final DoctolibApi.Hcp hcp;
-        List<DoctolibApi.Motive> motives;
-
-        Candidate(DoctolibApi.Hcp hcp) {
-            this.hcp = hcp;
+    /** All the types of appointment of the loaded results, most offered first, to tick. */
+    private void chooseMotives() {
+        Map<String, Integer> offeredBy = new HashMap<>();
+        for (DoctolibApi.Hcp hcp : loaded) {
+            List<DoctolibApi.Motive> motives = profiles.get(hcp);
+            if (motives == null) continue;
+            Set<String> names = new HashSet<>();
+            for (DoctolibApi.Motive m : motives) names.add(key(m));
+            for (String n : names) offeredBy.merge(n, 1, Integer::sum);
         }
-    }
-
-    /** Picks each practitioner's motive, asking only when several fit; then saves. */
-    private void resolve(List<Candidate> list, int i, List<Alert.Practitioner> found, List<String> missing,
-                         String filter, String name) {
-        if (isFinishing()) return;
-        if (i == list.size()) {
-            String names = String.join(", ", missing);
-            if (found.isEmpty()) {
-                new AlertDialog.Builder(this).setMessage(getString(R.string.no_motive_match_all, filter, names))
-                        .setPositiveButton(R.string.ok, null).show();
-            } else if (!missing.isEmpty()) {
-                new AlertDialog.Builder(this).setMessage(getString(R.string.no_motive_match, filter, names))
-                        .setPositiveButton(R.string.ok, (d, w) -> save(found, name))
-                        .setNegativeButton(R.string.cancel, null).show();
-            } else {
-                save(found, name);
-            }
+        if (offeredBy.isEmpty()) {
+            Ui.toast(this, getString(R.string.no_motive_found));
             return;
         }
-        Candidate c = list.get(i);
-        Runnable next = () -> resolve(list, i + 1, found, missing, filter, name);
-        if (c.motives == null) {
-            found.add(c.hcp.toPractitioner());
+        List<String> names = new ArrayList<>(offeredBy.keySet());
+        names.sort((a, b) -> {
+            int byCount = offeredBy.get(b) - offeredBy.get(a);
+            return byCount != 0 ? byCount : a.compareToIgnoreCase(b);
+        });
+        Set<String> ticked = new LinkedHashSet<>(chosenMotives);
+
+        LinearLayout layout = Ui.dialogLayout(this);
+        layout.addView(Ui.hint(this, getString(R.string.motive_list_hint, loaded.size())));
+        EditText filter = Ui.field(this, layout, getString(R.string.motive_list_filter), null, InputType.TYPE_CLASS_TEXT);
+        List<CheckBox> boxes = new ArrayList<>();
+        for (String name : names) {
+            CheckBox box = new CheckBox(this);
+            box.setText(name + " (" + offeredBy.get(name) + ")");
+            box.setTextColor(Ui.TEXT);
+            box.setTag(name);
+            box.setChecked(ticked.contains(name));
+            box.setOnCheckedChangeListener((b, on) -> {
+                if (on) ticked.add(name);
+                else ticked.remove(name);
+            });
+            boxes.add(box);
+            layout.addView(box);
+        }
+        filter.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence t, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence t, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable t) {
+                String query = t.toString().trim();
+                for (CheckBox box : boxes) {
+                    box.setVisibility(DoctolibApi.matches((String) box.getTag(), query) ? View.VISIBLE : View.GONE);
+                }
+            }
+        });
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(layout);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.motive_list_title)
+                .setView(scroll)
+                .setPositiveButton(R.string.apply, (d, w) -> applyMotives(ticked))
+                .setNeutralButton(R.string.clear_all, (d, w) -> applyMotives(new HashSet<>()))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void applyMotives(Set<String> motives) {
+        chosenMotives.clear();
+        chosenMotives.addAll(motives);
+        // Selected practitioners who do not offer them are no longer shown: unselect them.
+        if (!chosenMotives.isEmpty()) selected.removeIf(hcp -> motivesFor(hcp).isEmpty());
+        updateMotiveButton();
+        showResults();
+    }
+
+    // endregion
+
+    private void addSelection() {
+        String city = place == null ? null : place.label.split(",")[place.label.split(",").length > 2 ? 1 : 0].trim();
+        String name = specialty.name + (city == null || city.isEmpty() ? "" : " — " + city)
+                + (chosenMotives.size() == 1 ? " (" + chosenMotives.iterator().next() + ")" : "");
+        resolve(new ArrayList<>(selected), 0, new ArrayList<>(), name);
+    }
+
+    /** Each practitioner with the chosen type of appointment, asking when they offer several; then saves. */
+    private void resolve(List<DoctolibApi.Hcp> list, int i, List<Alert.Practitioner> found, String name) {
+        if (isFinishing()) return;
+        if (i == list.size()) {
+            if (!found.isEmpty()) save(found, name);
+            return;
+        }
+        DoctolibApi.Hcp hcp = list.get(i);
+        Runnable next = () -> resolve(list, i + 1, found, name);
+        List<DoctolibApi.Motive> motives = motivesFor(hcp);
+        if (motives.isEmpty()) {
+            found.add(hcp.toPractitioner());
             next.run();
-        } else if (c.motives.isEmpty()) {
-            missing.add(c.hcp.name);
-            next.run();
-        } else if (c.motives.size() == 1) {
-            found.add(withMotive(c.hcp, c.motives.get(0)));
+        } else if (motives.size() == 1) {
+            found.add(withMotive(hcp, motives.get(0)));
             next.run();
         } else {
-            Ui.pickMotive(this, getString(R.string.motive_title, c.hcp.name), c.motives, 0, motive -> {
-                found.add(withMotive(c.hcp, motive));
+            Ui.pickMotive(this, getString(R.string.motive_title, hcp.name), motives, 0, motive -> {
+                found.add(withMotive(hcp, motive));
                 next.run();
             }, next);
         }

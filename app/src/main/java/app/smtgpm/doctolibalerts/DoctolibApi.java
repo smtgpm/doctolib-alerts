@@ -94,6 +94,8 @@ final class DoctolibApi {
         final long id;
         final String name;
         final boolean telehealth;
+        /** False when the practitioner keeps it for patients they already follow. */
+        boolean newPatients = true;
         final List<Long> agendaIds = new ArrayList<>();
         final List<Long> practiceIds = new ArrayList<>();
 
@@ -125,8 +127,10 @@ final class DoctolibApi {
         JSONArray vms = data.optJSONArray("visit_motives");
         for (int i = 0; vms != null && i < vms.length(); i++) {
             JSONObject vm = vms.getJSONObject(i);
-            motives.put(vm.getLong("id"),
-                    new Motive(vm.getLong("id"), vm.optString("name"), vm.optBoolean("telehealth")));
+            Motive motive = new Motive(vm.getLong("id"), vm.optString("name").trim().replaceAll("\\s+", " "), vm.optBoolean("telehealth"));
+            JSONArray restrictions = vm.optJSONArray("new_patient_restrictions");
+            motive.newPatients = restrictions == null || restrictions.length() == 0;
+            motives.put(motive.id, motive);
         }
         JSONArray agendas = data.optJSONArray("agendas");
         for (int i = 0; agendas != null && i < agendas.length(); i++) {
