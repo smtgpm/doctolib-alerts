@@ -34,7 +34,11 @@ jobs:
             exit 1
           fi
           # Only base64 characters: ignores line breaks, spaces or a shell's "%" copied with it.
-          printf '%s' "$KEYSTORE" | tr -cd 'A-Za-z0-9+/=' | base64 -d > alerts.keystore
+          CLEAN=$(printf '%s' "$KEYSTORE" | tr -cd 'A-Za-z0-9+/=')
+          if ! printf '%s' "$CLEAN" | base64 -d > alerts.keystore 2> /dev/null; then
+            echo "::error::ALERTS_KEYSTORE_BASE64 is not valid base64: ${#CLEAN} base64 characters (${#KEYSTORE} in all). The output of base64 -w0 alerts.keystore is a single line of 3448 characters."
+            exit 1
+          fi
           keytool -list -keystore alerts.keystore -storepass "${{ secrets.ALERTS_KEYSTORE_PASSWORD || 'morphe' }}" > /dev/null \
             || { echo "::error::ALERTS_KEYSTORE_BASE64 is not a valid keystore (or the password is wrong)."; exit 1; }
 
