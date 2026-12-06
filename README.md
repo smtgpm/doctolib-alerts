@@ -39,7 +39,9 @@ profile and the other outside).
    Newer versions can be patched as experimental: a patch that can't find its target stops with
    the reason.
 4. In Morphe Manager, patch an app from storage and pick the `.apkm` file.
-5. Patch selection:
+5. Patch selection. **Availability service** is off by default, and Morphe Manager only lets you
+   turn on a patch that is off by default in **Expert mode**: enable it in Morphe Manager's
+   settings first.
 
    | Patch | Default | |
    |---|---|---|
