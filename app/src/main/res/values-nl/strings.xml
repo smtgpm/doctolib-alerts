@@ -73,7 +73,7 @@
     <string name="no_slot_in_period">Geen vrije afspraak in de periode</string>
     <string name="view_in_doctolib">Bekijken in Doctolib</string>
     <string name="stop_watching_confirm">%1$s niet meer volgen?</string>
-    <string name="paste_link_hint">Plak de link van het profiel (www.doctolib.fr/…).</string>
+    <string name="paste_link_hint">Plak de link van het profiel (doctolib.fr of doctolib.de).</string>
     <string name="add_by_link_title">Toevoegen met een link</string>
 
     <string name="add_to_alert_title">Toevoegen aan \"%1$s\"</string>
@@ -159,6 +159,9 @@
     <string name="error_generic">Mislukt: %1$s</string>
     <string name="skip">Overslaan</string>
     <string name="language">Taal</string>
+    <string name="country">Doctolib-land</string>
+    <string name="country_fr">Frankrijk (doctolib.fr)</string>
+    <string name="country_de">Duitsland (doctolib.de)</string>
     <string name="language_system">Taal van de telefoon</string>
     <string name="history">Controlegeschiedenis</string>
     <string name="history_show">Tonen</string>

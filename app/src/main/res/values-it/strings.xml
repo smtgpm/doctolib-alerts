@@ -75,7 +75,7 @@
     <string name="no_slot_in_period">Nessun appuntamento libero nel periodo</string>
     <string name="view_in_doctolib">Vedi in Doctolib</string>
     <string name="stop_watching_confirm">Smettere di monitorare %1$s?</string>
-    <string name="paste_link_hint">Incolla il link del profilo (www.doctolib.fr/…).</string>
+    <string name="paste_link_hint">Incolla il link del profilo (doctolib.fr o doctolib.de).</string>
     <string name="add_by_link_title">Aggiungi con un link</string>
 
     <string name="add_to_alert_title">Aggiungi a \"%1$s\"</string>
@@ -166,6 +166,9 @@
     <string name="error_generic">Non riuscito: %1$s</string>
     <string name="skip">Salta</string>
     <string name="language">Lingua</string>
+    <string name="country">Paese Doctolib</string>
+    <string name="country_fr">Francia (doctolib.fr)</string>
+    <string name="country_de">Germania (doctolib.de)</string>
     <string name="language_system">Lingua del telefono</string>
     <string name="history">Cronologia dei controlli</string>
     <string name="history_show">Mostra</string>

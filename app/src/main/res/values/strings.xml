@@ -76,7 +76,7 @@
     <string name="no_slot_in_period">No open slot in the period</string>
     <string name="view_in_doctolib">View in Doctolib</string>
     <string name="stop_watching_confirm">Stop watching %1$s?</string>
-    <string name="paste_link_hint">Paste the link of the profile (www.doctolib.fr/…).</string>
+    <string name="paste_link_hint">Paste the link of the profile (doctolib.fr or doctolib.de).</string>
     <string name="add_by_link_title">Add with a link</string>
 
     <!-- Search -->
@@ -167,6 +167,9 @@
     <string name="error_generic">Failed: %1$s</string>
     <string name="skip">Skip</string>
     <string name="language">Language</string>
+    <string name="country">Doctolib country</string>
+    <string name="country_fr">France (doctolib.fr)</string>
+    <string name="country_de">Germany (doctolib.de)</string>
     <string name="language_system">Phone language</string>
     <string name="history">Check history</string>
     <string name="history_show">Show</string>

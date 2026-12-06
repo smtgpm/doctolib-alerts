@@ -29,24 +29,29 @@ final class DoctolibApi {
 
     /** Profile slug and practice of a shared Doctolib link, or null. */
     static final class ProfileLink {
+        /** Country code of the site, see {@link Country}. */
+        final String site;
         final String slug;
         final Long practiceId;
         final String path;
 
-        ProfileLink(String slug, Long practiceId, String path) {
+        ProfileLink(String site, String slug, Long practiceId, String path) {
+            this.site = site;
             this.slug = slug;
             this.practiceId = practiceId;
             this.path = path;
         }
     }
 
-    private static final Pattern URL = Pattern.compile("https?://(?:www\\.)?doctolib\\.fr/[^\\s\"'<>]+");
+    private static final Pattern URL = Pattern.compile("https?://(?:www\\.)?doctolib\\.(?:fr|de)/[^\\s\"'<>]+");
 
     static ProfileLink parseLink(String text) {
         if (text == null) return null;
         Matcher m = URL.matcher(text);
         if (!m.find()) return null;
         Uri uri = Uri.parse(m.group());
+        String site = Country.ofHost(uri);
+        if (site == null) return null;
         List<String> segments = uri.getPathSegments();
         // /<speciality>/<city>/<profile>[/booking/...]
         if (segments.size() < 3) return null;
@@ -61,13 +66,13 @@ final class DoctolibApi {
         }
         String path = "/" + segments.get(0) + "/" + segments.get(1) + "/" + slug
                 + (pid != null ? "?pid=" + pid : "");
-        return new ProfileLink(slug, practice, path);
+        return new ProfileLink(site, slug, practice, path);
     }
 
     /** The profile behind a stored path (/<speciality>/<city>/<profile>), at one practice or all. */
-    static ProfileLink profile(String path, Long practiceId) {
-        ProfileLink link = path == null ? null : parseLink("https://www.doctolib.fr" + path);
-        return link == null ? null : new ProfileLink(link.slug, practiceId, link.path);
+    static ProfileLink profile(String site, String path, Long practiceId) {
+        ProfileLink link = path == null ? null : parseLink(Country.origin(site) + path);
+        return link == null ? null : new ProfileLink(link.site, link.slug, practiceId, link.path);
     }
 
     /** Whether the motive's name holds every word of the query, ignoring accents and case. */
@@ -116,7 +121,7 @@ final class DoctolibApi {
     static Practitioner practitioner(DoctolibClient client, ProfileLink link)
             throws IOException, JSONException {
         String path = "/online_booking/api/slot_selection_funnel/v1/info.json?profile_slug="
-                + Uri.encode(link.slug) + "&locale=fr";
+                + Uri.encode(link.slug) + "&locale=" + client.site;
         JSONObject data = new JSONObject(client.get(path).body).getJSONObject("data");
         Practitioner p = new Practitioner();
         JSONObject profile = data.getJSONObject("profile");
@@ -282,9 +287,10 @@ final class DoctolibApi {
      */
     static double[] locate(DoctolibClient client, String slug, Place place) throws IOException, JSONException {
         JSONObject o = new JSONObject(client.get("/patient_app/search_doctors.json?speciality=" + Uri.encode(slug)
-                + "&country=France&place_id=" + Uri.encode(place.id)).body);
+                + "&country=" + ("de".equals(client.site) ? "Germany" : "France")
+                + "&place_id=" + Uri.encode(place.id)).body);
         String path = o.optString("path");
-        Uri uri = Uri.parse("https://www.doctolib.fr" + path);
+        Uri uri = Uri.parse(Country.origin(client.site) + path);
         String lat = uri.getQueryParameter("latitude");
         String lng = uri.getQueryParameter("longitude");
         if (lat != null && lng != null) return new double[]{Double.parseDouble(lat), Double.parseDouble(lng)};
@@ -299,6 +305,8 @@ final class DoctolibApi {
     }
 
     static final class Hcp {
+        /** Country code of the site it was found on. */
+        String site;
         String name;
         String speciality;
         String link;
@@ -314,6 +322,7 @@ final class DoctolibApi {
 
         Alert.Practitioner toPractitioner() {
             Alert.Practitioner p = new Alert.Practitioner();
+            p.site = site;
             p.name = name;
             p.detail = join(speciality, city);
             p.link = link;
@@ -362,6 +371,7 @@ final class DoctolibApi {
             hcp.name = fullName(h);
             JSONObject speciality = h.optJSONObject("speciality");
             hcp.speciality = speciality != null ? speciality.optString("name") : "";
+            hcp.site = client.site;
             hcp.link = h.optString("link");
             JSONObject location = h.optJSONObject("location");
             hcp.city = location != null ? location.optString("city") : "";

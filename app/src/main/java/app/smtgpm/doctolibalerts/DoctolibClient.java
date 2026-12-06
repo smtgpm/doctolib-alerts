@@ -22,8 +22,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Talks to the AvailabilityService that the "Availability service" patch adds to Doctolib. The
- * service runs each request from www.doctolib.fr inside the Doctolib app. Blocking: call it from
- * a background thread.
+ * service runs each request from the site of {@link #site} (www.doctolib.fr or www.doctolib.de)
+ * inside the Doctolib app. Blocking: call it from a background thread.
  */
 final class DoctolibClient implements Closeable {
     static final String DOCTOLIB_PACKAGE = "fr.doctolib.www";
@@ -44,6 +44,8 @@ final class DoctolibClient implements Closeable {
     }
 
     private final Context context;
+    /** Country code of the Doctolib site the requests go to, see {@link Country}. */
+    final String site;
     private final HandlerThread thread = new HandlerThread("doctolib-replies");
     private final Map<Integer, Slot> slots = new ConcurrentHashMap<>();
     private final AtomicInteger ids = new AtomicInteger();
@@ -76,8 +78,9 @@ final class DoctolibClient implements Closeable {
         }
     };
 
-    DoctolibClient(Context context) {
+    DoctolibClient(Context context, String site) {
         this.context = context.getApplicationContext();
+        this.site = Country.valid(site);
         thread.start();
         replies = new Messenger(new Handler(thread.getLooper()) {
             @Override
@@ -111,7 +114,7 @@ final class DoctolibClient implements Closeable {
         if (m.startsWith("Caller not allowed") || m.startsWith("Doctolib refused")) {
             return context.getString(R.string.error_refused);
         }
-        if (m.startsWith("Request not allowed")) return context.getString(R.string.error_old_patch);
+        if (m.startsWith("Request not allowed") || m.startsWith("Site not allowed")) return context.getString(R.string.error_old_patch);
         if (m.startsWith("Doctolib did not answer") || m.startsWith("Timeout") || m.startsWith("Service stopped")
                 || m.startsWith("Doctolib stopped")) {
             return context.getString(R.string.error_no_answer);
@@ -170,6 +173,8 @@ final class DoctolibClient implements Closeable {
         data.putInt("id", id);
         data.putString("method", method);
         data.putString("path", path);
+        // Older patches only know www.doctolib.fr and ignore the site.
+        if (!site.equals(Country.CODES[0])) data.putString("site", site);
         if (body != null) data.putString("body", body);
         message.setData(data);
         message.replyTo = replies;

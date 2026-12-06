@@ -229,7 +229,7 @@ public final class AlertActivity extends Activity {
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         actions.setPadding(0, Ui.dp(this, 4), 0, 0);
         if (p.link != null) {
-            actions.addView(Ui.small(this, getString(R.string.view_in_doctolib), v -> startActivity(Notifier.openInDoctolib(this, p.link))));
+            actions.addView(Ui.small(this, getString(R.string.view_in_doctolib), v -> startActivity(Notifier.openInDoctolib(this, p.site, p.link))));
         }
         actions.addView(Ui.danger(this, getString(R.string.remove), v -> new AlertDialog.Builder(this)
                 .setMessage(getString(R.string.stop_watching_confirm, p.name))
@@ -248,14 +248,14 @@ public final class AlertActivity extends Activity {
 
     /** Another visit motive of the same practitioner, at the same practice. */
     private void changeMotive(Alert.Practitioner p) {
-        DoctolibApi.ProfileLink link = DoctolibApi.profile(p.link,
+        DoctolibApi.ProfileLink link = DoctolibApi.profile(p.site, p.link,
                 p.practiceIds.size() == 1 ? p.practiceIds.get(0) : null);
         if (link == null) {
             Ui.toast(this, getString(R.string.no_profile_link));
             return;
         }
         Ui.toast(this, getString(R.string.reading_profile));
-        Ui.withDoctolib(this, client -> DoctolibApi.practitioner(client, link), practitioner -> {
+        Ui.withDoctolib(this, link.site, client -> DoctolibApi.practitioner(client, link), practitioner -> {
             if (practitioner.motives.isEmpty()) {
                 Ui.toast(this, getString(R.string.no_bookable_motive));
                 return;
@@ -267,6 +267,7 @@ public final class AlertActivity extends Activity {
                 for (Alert.Practitioner x : stored.practitioners) if (x.id.equals(p.id)) changed = x;
                 if (changed == null) return;
                 Alert.Practitioner candidate = new Alert.Practitioner();
+                candidate.site = changed.site;
                 Ui.setMotive(candidate, motive);
                 for (Alert.Practitioner x : stored.practitioners) {
                     if (x != changed && x.sameAs(candidate)) {
@@ -286,7 +287,7 @@ public final class AlertActivity extends Activity {
     private void addByLink() {
         LinearLayout layout = Ui.dialogLayout(this);
         layout.addView(Ui.hint(this, getString(R.string.paste_link_hint)));
-        EditText link = Ui.field(this, layout, "https://www.doctolib.fr/…", null, InputType.TYPE_TEXT_VARIATION_URI);
+        EditText link = Ui.field(this, layout, Country.origin(Country.current(this)) + "/…", null, InputType.TYPE_TEXT_VARIATION_URI);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.add_by_link_title)
                 .setView(layout)

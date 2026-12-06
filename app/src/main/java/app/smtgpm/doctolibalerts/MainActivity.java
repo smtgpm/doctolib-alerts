@@ -161,6 +161,13 @@ public final class MainActivity extends Activity {
         languageRow.addView(Ui.text(this, getString(R.string.language)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         languageRow.addView(Ui.small(this, Language.name(this, Language.current(this)) + " ▾", v -> chooseLanguage()));
         settings.addView(languageRow);
+        LinearLayout countryRow = Ui.row(this);
+        countryRow.addView(Ui.text(this, getString(R.string.country)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button countryButton = Ui.small(this, "", null);
+        countryButton.setOnClickListener(v -> chooseCountry(countryButton));
+        countryButton.setText(Country.name(this, Country.current(this)) + " ▾");
+        countryRow.addView(countryButton);
+        settings.addView(countryRow);
         LinearLayout historyRow = Ui.row(this);
         historyRow.addView(Ui.text(this, getString(R.string.history)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         historyRow.addView(Ui.small(this, getString(R.string.history_show), v -> showHistory()));
@@ -257,6 +264,26 @@ public final class MainActivity extends Activity {
                 .setTitle(R.string.history)
                 .setMessage(entries.isEmpty() ? getString(R.string.history_empty) : text)
                 .setPositiveButton(R.string.ok, null)
+                .show();
+    }
+
+    /** The Doctolib site of new searches; practitioners already added keep theirs. */
+    private void chooseCountry(Button button) {
+        String current = Country.current(this);
+        String[] names = new String[Country.CODES.length];
+        int checked = 0;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = Country.name(this, Country.CODES[i]);
+            if (Country.CODES[i].equals(current)) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.country)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    Country.set(this, Country.CODES[which]);
+                    button.setText(Country.name(this, Country.CODES[which]) + " ▾");
+                })
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 

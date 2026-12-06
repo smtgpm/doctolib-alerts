@@ -61,6 +61,8 @@ public final class SearchActivity extends Activity {
     private final ExecutorService doctolib = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private DoctolibClient client;
+    /** Country code of the Doctolib site searched, from the settings. */
+    private String site;
 
     private Alert.Store store;
     /** The alert to add to, or null for a new alert. */
@@ -113,6 +115,7 @@ public final class SearchActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         store = new Alert.Store(this);
+        site = Country.current(this);
         alertId = getIntent().getStringExtra(AlertActivity.EXTRA_ID);
         Alert alert = alertId == null ? null : store.get(alertId);
         if (alertId != null && alert == null) {
@@ -352,7 +355,7 @@ public final class SearchActivity extends Activity {
         progress.setVisibility(View.VISIBLE);
         doctolib.execute(() -> {
             try {
-                if (client == null) client = new DoctolibClient(this);
+                if (client == null) client = new DoctolibClient(this, site);
                 T result = call.call(client);
                 main.post(() -> {
                     if (id != generation || isFinishing()) return;
@@ -412,7 +415,7 @@ public final class SearchActivity extends Activity {
 
     /** A single practitioner or practice suggested: pick its visit motive and add it. */
     private void choosePractitioner(DoctolibApi.Suggestion s) {
-        Ui.practitionerFromLink(this, "https://www.doctolib.fr" + s.link, p -> {
+        Ui.practitionerFromLink(this, Country.origin(site) + s.link, p -> {
             List<Alert.Practitioner> list = new ArrayList<>();
             list.add(p);
             save(list, p.name);
@@ -560,7 +563,7 @@ public final class SearchActivity extends Activity {
                 card.setAlpha(0.7f);
             }
             card.setOnLongClickListener(v -> {
-                startActivity(Notifier.openInDoctolib(this, hcp.link));
+                startActivity(Notifier.openInDoctolib(this, hcp.site, hcp.link));
                 return true;
             });
             results.addView(card);
@@ -631,14 +634,14 @@ public final class SearchActivity extends Activity {
             AtomicInteger count = new AtomicInteger();
             ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_PROFILES);
             try {
-                if (client == null) client = new DoctolibClient(this);
+                if (client == null) client = new DoctolibClient(this, site);
                 DoctolibClient c = client;
                 for (DoctolibApi.Hcp hcp : missing) {
                     pool.execute(() -> {
                         List<DoctolibApi.Motive> motives = new ArrayList<>();
                         try {
                             if (!isFinishing()) {
-                                DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
+                                DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.site, hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
                                 if (link != null) motives = DoctolibApi.practitioner(c, link).motives;
                             }
                         } catch (Exception e) {

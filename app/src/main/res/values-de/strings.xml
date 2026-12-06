@@ -73,7 +73,7 @@
     <string name="no_slot_in_period">Kein freier Termin im Zeitraum</string>
     <string name="view_in_doctolib">In Doctolib ansehen</string>
     <string name="stop_watching_confirm">%1$s nicht mehr beobachten?</string>
-    <string name="paste_link_hint">Fügen Sie den Link des Profils ein (www.doctolib.fr/…).</string>
+    <string name="paste_link_hint">Fügen Sie den Link des Profils ein (doctolib.fr oder doctolib.de).</string>
     <string name="add_by_link_title">Mit Link hinzufügen</string>
 
     <string name="add_to_alert_title">Zu \"%1$s\" hinzufügen</string>
@@ -159,6 +159,9 @@
     <string name="error_generic">Fehlgeschlagen: %1$s</string>
     <string name="skip">Überspringen</string>
     <string name="language">Sprache</string>
+    <string name="country">Doctolib-Land</string>
+    <string name="country_fr">Frankreich (doctolib.fr)</string>
+    <string name="country_de">Deutschland (doctolib.de)</string>
     <string name="language_system">Sprache des Telefons</string>
     <string name="history">Prüfverlauf</string>
     <string name="history_show">Anzeigen</string>

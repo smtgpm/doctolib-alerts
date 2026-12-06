@@ -24,8 +24,8 @@ final class Notifier {
     }
 
     /** Opens the practitioner page in Doctolib, or in the browser if the app cannot. */
-    static Intent openInDoctolib(Context context, String link) {
-        Uri uri = Uri.parse("https://www.doctolib.fr" + (link == null ? "/" : link));
+    static Intent openInDoctolib(Context context, String site, String link) {
+        Uri uri = Uri.parse(Country.origin(site) + (link == null ? "/" : link));
         Intent intent = new Intent(Intent.ACTION_VIEW, uri).setPackage(DoctolibClient.DOCTOLIB_PACKAGE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (intent.resolveActivity(context.getPackageManager()) == null) intent.setPackage(null);
@@ -47,7 +47,7 @@ final class Notifier {
         if (found.size() > 6) text.append("\n…");
         int id = alert.id.hashCode();
         PendingIntent open = PendingIntent.getActivity(context, id,
-                openInDoctolib(context, first.practitioner.link),
+                openInDoctolib(context, first.practitioner.site, first.practitioner.link),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent show = PendingIntent.getActivity(context, id + 1,
                 new Intent(context, AlertActivity.class).putExtra(AlertActivity.EXTRA_ID, alert.id)

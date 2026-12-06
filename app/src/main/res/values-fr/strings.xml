@@ -75,7 +75,7 @@
     <string name="no_slot_in_period">Aucun créneau ouvert sur la période</string>
     <string name="view_in_doctolib">Voir dans Doctolib</string>
     <string name="stop_watching_confirm">Ne plus surveiller %1$s ?</string>
-    <string name="paste_link_hint">Collez le lien de la fiche (www.doctolib.fr/…).</string>
+    <string name="paste_link_hint">Collez le lien de la fiche (doctolib.fr ou doctolib.de).</string>
     <string name="add_by_link_title">Ajouter par lien</string>
 
     <string name="add_to_alert_title">Ajouter à « %1$s »</string>
@@ -166,6 +166,9 @@
     <string name="error_generic">Échec : %1$s</string>
     <string name="skip">Passer</string>
     <string name="language">Langue</string>
+    <string name="country">Pays Doctolib</string>
+    <string name="country_fr">France (doctolib.fr)</string>
+    <string name="country_de">Allemagne (doctolib.de)</string>
     <string name="language_system">Langue du téléphone</string>
     <string name="history">Historique des vérifications</string>
     <string name="history_show">Afficher</string>

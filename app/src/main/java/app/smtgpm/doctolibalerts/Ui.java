@@ -319,9 +319,9 @@ final class Ui {
     }
 
     /** Runs {@code work} with a Doctolib client off the main thread, then {@code done} on it. */
-    static <T> void withDoctolib(Activity a, DoctolibCall<T> work, Consumer<T> done) {
+    static <T> void withDoctolib(Activity a, String site, DoctolibCall<T> work, Consumer<T> done) {
         BACKGROUND.execute(() -> {
-            try (DoctolibClient client = new DoctolibClient(a)) {
+            try (DoctolibClient client = new DoctolibClient(a, site)) {
                 T result = work.call(client);
                 MAIN.post(() -> {
                     if (!a.isFinishing()) done.accept(result);
@@ -352,7 +352,7 @@ final class Ui {
             return;
         }
         Toast.makeText(a, R.string.reading_profile, Toast.LENGTH_SHORT).show();
-        withDoctolib(a, client -> DoctolibApi.practitioner(client, link),
+        withDoctolib(a, link.site, client -> DoctolibApi.practitioner(client, link),
                 practitioner -> chooseMotive(a, link, practitioner, done));
     }
 
@@ -366,6 +366,7 @@ final class Ui {
         }
         pickMotive(a, a.getString(R.string.motive_title, practitioner.name), practitioner.motives, 0, motive -> {
             Alert.Practitioner p = new Alert.Practitioner();
+            p.site = link.site;
             p.name = practitioner.name;
             p.detail = practitioner.subtitle;
             p.link = link.path;

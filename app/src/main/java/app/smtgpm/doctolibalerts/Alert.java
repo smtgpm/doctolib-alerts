@@ -45,6 +45,8 @@ final class Alert {
     /** A practitioner and the visit motive whose slots are watched. */
     static final class Practitioner {
         String id = UUID.randomUUID().toString();
+        /** Country code of its Doctolib site, see {@link Country}. */
+        String site = Country.CODES[0];
         String name;
         /** Specialty and city. */
         String detail;
@@ -61,7 +63,7 @@ final class Alert {
         String lastError;
 
         JSONObject toJson() throws JSONException {
-            return new JSONObject().put("id", id).put("name", name).put("detail", detail).put("link", link)
+            return new JSONObject().put("id", id).put("site", site).put("name", name).put("detail", detail).put("link", link)
                     .put("visitMotiveId", visitMotiveId).put("visitMotiveName", visitMotiveName)
                     .put("agendaIds", new JSONArray(agendaIds)).put("practiceIds", new JSONArray(practiceIds))
                     .put("telehealth", telehealth).put("lastCheck", lastCheck)
@@ -71,6 +73,7 @@ final class Alert {
         static Practitioner fromJson(JSONObject o) {
             Practitioner p = new Practitioner();
             p.id = o.optString("id", p.id);
+            p.site = Country.valid(string(o, "site"));
             p.name = o.optString("name");
             p.detail = string(o, "detail");
             p.link = string(o, "link");
@@ -87,7 +90,7 @@ final class Alert {
 
         /** Same profile and visit motive. */
         boolean sameAs(Practitioner other) {
-            return visitMotiveId == other.visitMotiveId && practiceIds.equals(other.practiceIds)
+            return site.equals(other.site) && visitMotiveId == other.visitMotiveId && practiceIds.equals(other.practiceIds)
                     && agendaIds.equals(other.agendaIds);
         }
     }

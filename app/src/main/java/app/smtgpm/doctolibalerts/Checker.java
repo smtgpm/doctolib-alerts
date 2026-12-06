@@ -7,7 +7,9 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 /** Checks every enabled alert through Doctolib and notifies new slots. */
@@ -60,20 +62,24 @@ final class Checker {
         }
         if (alerts.isEmpty()) return true;
         checked = slots = failures = 0;
-        try (DoctolibClient client = new DoctolibClient(context)) {
+        // A client per Doctolib site, as practitioners of France and Germany can be mixed.
+        Map<String, DoctolibClient> clients = new HashMap<>();
+        try {
             for (Alert alert : alerts) {
                 if (stopped) break;
-                check(client, alert);
+                check(clients, alert);
                 store.saveResults(alert);
             }
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Check failed", e);
             return false;
+        } finally {
+            for (DoctolibClient client : clients.values()) client.close();
         }
     }
 
-    void check(DoctolibClient client, Alert alert) throws InterruptedException {
+    void check(Map<String, DoctolibClient> clients, Alert alert) throws InterruptedException {
         OffsetDateTime start = alert.start();
         OffsetDateTime end = alert.end();
         List<Found> found = new ArrayList<>();
@@ -82,6 +88,11 @@ final class Checker {
             if (stopped) return;
             p.lastCheck = System.currentTimeMillis();
             checked++;
+            DoctolibClient client = clients.get(p.site);
+            if (client == null) {
+                client = new DoctolibClient(context, p.site);
+                clients.put(p.site, client);
+            }
             try {
                 OffsetDateTime slot;
                 try {

@@ -13,7 +13,10 @@ Doctolib's own search requests with the app's session.
 </p>
 
 The app is in English, French, German, Italian and Dutch (Settings → Language). It searches
-Doctolib France (doctolib.fr) only, like the patched app.
+Doctolib France (doctolib.fr) or Doctolib Germany (doctolib.de): pick the country in
+Settings → Doctolib country (the Doctolib app is the same in both). Each practitioner keeps the
+country they were found in, and a shared or pasted link of either site works whatever the
+setting. Germany needs patches 1.8.0 or later (or a 1.8.0-dev prerelease).
 
 > [!WARNING]
 > Not affiliated with Doctolib. Every check is a request made by your Doctolib app, with its
