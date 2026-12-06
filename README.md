@@ -63,6 +63,14 @@ profile and the other outside).
 Download the APK of the [latest release](https://github.com/smtgpm/doctolib-alerts/releases/latest)
 on the phone and open it (allow installing from your browser or file manager when Android asks).
 
+**Updates:** the app does not check for new versions itself (it has no internet access; everything
+goes through Doctolib). To be notified and update in one tap, add it to
+[Obtainium](https://obtainium.imranr.dev), which follows the GitHub releases:
+[add Doctolib alerts to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/smtgpm/doctolib-alerts),
+or in Obtainium tap *Add app* and paste `https://github.com/smtgpm/doctolib-alerts`. Otherwise,
+download the new APK from the releases and open it: it installs over the previous version and
+keeps your alerts.
+
 ### 3. First launch
 
 The home screen shows a yellow banner for each thing that still prevents alerts from working,
