@@ -44,6 +44,8 @@ final class Checker {
     int checked;
     int slots;
     int failures;
+    /** Why Doctolib cannot be used at all (not installed, not patched, refusing), or null. */
+    private String setupProblem;
 
     Checker(Context context) {
         this.context = context.getApplicationContext();
@@ -62,6 +64,15 @@ final class Checker {
         }
         if (alerts.isEmpty()) return true;
         checked = slots = failures = 0;
+        setupProblem = null;
+        if (!DoctolibClient.isDoctolibInstalled(context)) {
+            Notifier.setupProblem(context, context.getString(R.string.problem_not_installed));
+            return false;
+        }
+        if (!DoctolibClient.hasService(context)) {
+            Notifier.setupProblem(context, context.getString(R.string.problem_not_patched));
+            return false;
+        }
         // A client per Doctolib site, as practitioners of France and Germany can be mixed.
         Map<String, DoctolibClient> clients = new HashMap<>();
         try {
@@ -70,6 +81,8 @@ final class Checker {
                 check(clients, alert);
                 store.saveResults(alert);
             }
+            // Solved (or never there) once a check gets past the setup errors.
+            if (checked > failures || setupProblem != null) Notifier.setupProblem(context, setupProblem);
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Check failed", e);
@@ -110,6 +123,7 @@ final class Checker {
                 // One practitioner failing must not hide the others.
                 Log.w(TAG, "Availabilities of " + p.name + " failed: " + e.getMessage());
                 p.lastError = DoctolibClient.explain(context, e);
+                if (DoctolibClient.isSetupError(e)) setupProblem = p.lastError;
                 failures++;
                 this.failures++;
             }

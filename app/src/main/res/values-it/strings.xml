@@ -150,6 +150,9 @@
     <string name="result_with_failures">%1$s — %2$d con errori</string>
     <string name="channel_name">Appuntamenti disponibili</string>
     <string name="channel_description">Un appuntamento corrispondente a uno dei tuoi avvisi è libero</string>
+    <string name="setup_title">Gli avvisi non possono interrogare Doctolib</string>
+    <string name="setup_channel_name">Problemi con Doctolib</string>
+    <string name="setup_channel_description">Doctolib manca, non è patchato o rifiuta questa app</string>
     <plurals name="have_slot">
         <item quantity="one">%d professionista ha un appuntamento</item>
         <item quantity="many">%d professionisti hanno un appuntamento</item>

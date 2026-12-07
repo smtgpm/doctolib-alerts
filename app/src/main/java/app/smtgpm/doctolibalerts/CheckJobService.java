@@ -26,12 +26,17 @@ public final class CheckJobService extends JobService {
     private Thread worker;
     private Checker checker;
 
+    /*
+     * No "network available" condition: this app has no network access of its own (Doctolib
+     * makes the requests), and GrapheneOS reports the network as down to such an app, so a job
+     * waiting for it never ran there. A check without network fails and shows in the history.
+     */
+
     /** Schedules (or reschedules) the periodic check. */
     static void schedule(Context context) {
         int minutes = new Alert.Store(context).intervalMinutes();
         JobInfo job = new JobInfo.Builder(PERIODIC_JOB, new ComponentName(context, CheckJobService.class))
                 .setPeriodic(TimeUnit.MINUTES.toMillis(minutes), TimeUnit.MINUTES.toMillis(5))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPersisted(true)
                 .build();
         context.getSystemService(JobScheduler.class).schedule(job);
@@ -39,8 +44,7 @@ public final class CheckJobService extends JobService {
 
     /** One check right away (an expedited job: Android may otherwise wait a while). */
     static void runNow(Context context) {
-        JobInfo.Builder job = new JobInfo.Builder(NOW_JOB, new ComponentName(context, CheckJobService.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
+        JobInfo.Builder job = new JobInfo.Builder(NOW_JOB, new ComponentName(context, CheckJobService.class));
         if (Build.VERSION.SDK_INT >= 31) job.setExpedited(true);
         else job.setOverrideDeadline(TimeUnit.SECONDS.toMillis(5));
         JobScheduler scheduler = context.getSystemService(JobScheduler.class);

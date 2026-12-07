@@ -12,6 +12,10 @@ import java.util.List;
 
 final class Notifier {
     private static final String CHANNEL = "slots";
+    private static final String SETUP_CHANNEL = "setup";
+    private static final int SETUP_ID = 1;
+    private static final String PREFS = "settings";
+    private static final String SETUP_KEY = "setupNotified";
 
     private Notifier() {
     }
@@ -21,6 +25,41 @@ final class Notifier {
                 NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(context.getString(R.string.channel_description));
         context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
+    }
+
+    /**
+     * Tells that the checks cannot reach Doctolib (missing, not patched, refusing this app, or
+     * patched with older patches); {@code problem} null clears it. The same problem is notified
+     * once, until it is solved.
+     */
+    static void setupProblem(Context context, String problem) {
+        android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (problem == null) {
+            if (prefs.contains(SETUP_KEY)) {
+                manager.cancel(SETUP_ID);
+                prefs.edit().remove(SETUP_KEY).apply();
+            }
+            return;
+        }
+        if (problem.equals(prefs.getString(SETUP_KEY, null))) return;
+        NotificationChannel channel = new NotificationChannel(SETUP_CHANNEL,
+                context.getString(R.string.setup_channel_name), NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription(context.getString(R.string.setup_channel_description));
+        manager.createNotificationChannel(channel);
+        PendingIntent open = PendingIntent.getActivity(context, SETUP_ID,
+                new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        manager.notify(SETUP_ID, new Notification.Builder(context, SETUP_CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.setup_title))
+                .setContentText(problem)
+                .setStyle(new Notification.BigTextStyle().bigText(problem))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_ERROR)
+                .build());
+        prefs.edit().putString(SETUP_KEY, problem).apply();
     }
 
     /** Opens the practitioner page in Doctolib, or in the browser if the app cannot. */

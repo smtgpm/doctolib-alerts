@@ -144,6 +144,9 @@
     <string name="result_with_failures">%1$s — %2$d met fouten</string>
     <string name="channel_name">Vrije afspraken</string>
     <string name="channel_description">Een afspraak die bij een van je meldingen past is vrij</string>
+    <string name="setup_title">De meldingen kunnen Doctolib niet raadplegen</string>
+    <string name="setup_channel_name">Problemen met Doctolib</string>
+    <string name="setup_channel_description">Doctolib ontbreekt, is niet gepatcht of weigert deze app</string>
     <plurals name="have_slot">
         <item quantity="one">%d zorgverlener heeft een afspraak</item>
         <item quantity="other">%d zorgverleners hebben een afspraak</item>

@@ -124,6 +124,14 @@ final class DoctolibClient implements Closeable {
         return context.getString(R.string.error_generic, m);
     }
 
+    /** Doctolib refuses this app, or its patch is too old: no request can work until it is fixed. */
+    static boolean isSetupError(Exception e) {
+        String m = e.getMessage() == null ? "" : e.getMessage();
+        return m.startsWith("Caller not allowed") || m.startsWith("Doctolib refused")
+                || m.startsWith("Request not allowed") || m.startsWith("Site not allowed")
+                || m.startsWith("Doctolib is not installed");
+    }
+
     static boolean isDoctolibInstalled(Context context) {
         try {
             context.getPackageManager().getPackageInfo(DOCTOLIB_PACKAGE, 0);

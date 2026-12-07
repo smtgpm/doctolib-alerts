@@ -151,6 +151,9 @@
     <string name="result_with_failures">%1$s — %2$d with errors</string>
     <string name="channel_name">Available slots</string>
     <string name="channel_description">A slot matching one of your alerts is free</string>
+    <string name="setup_title">Alerts can\'t check Doctolib</string>
+    <string name="setup_channel_name">Problems with Doctolib</string>
+    <string name="setup_channel_description">Doctolib is missing, not patched, or refuses this app</string>
     <plurals name="have_slot">
         <item quantity="one">%d practitioner has a slot</item>
         <item quantity="other">%d practitioners have a slot</item>
