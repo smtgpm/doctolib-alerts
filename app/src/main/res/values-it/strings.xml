@@ -151,6 +151,7 @@
     <string name="channel_name">Appuntamenti disponibili</string>
     <string name="channel_description">Un appuntamento corrispondente a uno dei tuoi avvisi è libero</string>
     <string name="setup_title">Gli avvisi non possono interrogare Doctolib</string>
+    <string name="setup_patches">Le patch su GitHub</string>
     <string name="setup_channel_name">Problemi con Doctolib</string>
     <string name="setup_channel_description">Doctolib manca, non è patchato o rifiuta questa app</string>
     <plurals name="have_slot">

@@ -151,6 +151,7 @@
     <string name="channel_name">Créneaux disponibles</string>
     <string name="channel_description">Un créneau correspondant à une de vos alertes est libre</string>
     <string name="setup_title">Les alertes ne peuvent pas interroger Doctolib</string>
+    <string name="setup_patches">Les patches sur GitHub</string>
     <string name="setup_channel_name">Problèmes avec Doctolib</string>
     <string name="setup_channel_description">Doctolib manque, n\'est pas patché ou refuse cette app</string>
     <plurals name="have_slot">

@@ -145,6 +145,7 @@
     <string name="channel_name">Freie Termine</string>
     <string name="channel_description">Ein Termin, der zu einem Ihrer Alarme passt, ist frei</string>
     <string name="setup_title">Die Benachrichtigungen können Doctolib nicht abfragen</string>
+    <string name="setup_patches">Die Patches auf GitHub</string>
     <string name="setup_channel_name">Probleme mit Doctolib</string>
     <string name="setup_channel_description">Doctolib fehlt, ist nicht gepatcht oder lehnt diese App ab</string>
     <plurals name="have_slot">

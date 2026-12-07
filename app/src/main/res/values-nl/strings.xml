@@ -145,6 +145,7 @@
     <string name="channel_name">Vrije afspraken</string>
     <string name="channel_description">Een afspraak die bij een van je meldingen past is vrij</string>
     <string name="setup_title">De meldingen kunnen Doctolib niet raadplegen</string>
+    <string name="setup_patches">De patches op GitHub</string>
     <string name="setup_channel_name">Problemen met Doctolib</string>
     <string name="setup_channel_description">Doctolib ontbreekt, is niet gepatcht of weigert deze app</string>
     <plurals name="have_slot">

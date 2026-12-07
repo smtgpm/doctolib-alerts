@@ -12,7 +12,10 @@ import java.util.List;
 
 final class Notifier {
     private static final String CHANNEL = "slots";
-    private static final String SETUP_CHANNEL = "setup";
+    /** High importance: no alert can work until it is fixed. ("setup" was v0.6.1's, at default importance.) */
+    private static final String SETUP_CHANNEL = "doctolib_problems";
+    private static final String PATCHES_URL = "https://github.com/smtgpm/morphe-patches-smtgpm";
+    private static final int RED = 0xFFD32F2F;
     private static final int SETUP_ID = 1;
     private static final String PREFS = "settings";
     private static final String SETUP_KEY = "setupNotified";
@@ -43,19 +46,30 @@ final class Notifier {
             return;
         }
         if (problem.equals(prefs.getString(SETUP_KEY, null))) return;
+        manager.deleteNotificationChannel("setup");
         NotificationChannel channel = new NotificationChannel(SETUP_CHANNEL,
-                context.getString(R.string.setup_channel_name), NotificationManager.IMPORTANCE_DEFAULT);
+                context.getString(R.string.setup_channel_name), NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(context.getString(R.string.setup_channel_description));
+        channel.enableLights(true);
+        channel.setLightColor(RED);
         manager.createNotificationChannel(channel);
+        PendingIntent patches = PendingIntent.getActivity(context, SETUP_ID + 1,
+                new Intent(Intent.ACTION_VIEW, Uri.parse(PATCHES_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        android.text.SpannableString title = new android.text.SpannableString("⚠ " + context.getString(R.string.setup_title));
+        title.setSpan(new android.text.style.ForegroundColorSpan(RED), 0, title.length(), 0);
         PendingIntent open = PendingIntent.getActivity(context, SETUP_ID,
                 new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         manager.notify(SETUP_ID, new Notification.Builder(context, SETUP_CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.setup_title))
+                .setContentTitle(title)
                 .setContentText(problem)
                 .setStyle(new Notification.BigTextStyle().bigText(problem))
+                .setColor(RED)
                 .setContentIntent(open)
+                .addAction(new Notification.Action.Builder(null,
+                        context.getString(R.string.setup_patches), patches).build())
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_ERROR)
                 .build());
