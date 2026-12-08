@@ -179,6 +179,7 @@
     <string name="history_manual">à la demande</string>
     <string name="history_auto">automatique</string>
     <string name="history_unreachable">Doctolib injoignable</string>
+    <string name="history_offline">Pas de réseau (mode avion ?) : rien de vérifié</string>
     <string name="history_counts">%1$d vérifiés · %2$d avec un créneau</string>
     <string name="history_failures">\u0020· %1$d en échec</string>
     <string name="history_empty">Aucune vérification pour l\'instant.</string>

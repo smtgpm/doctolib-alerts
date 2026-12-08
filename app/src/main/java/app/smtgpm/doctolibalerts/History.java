@@ -20,10 +20,12 @@ final class History {
         int failures;
         /** Doctolib could not be reached at all. */
         boolean unreachable;
+        /** Doctolib had no network (airplane mode, no signal). */
+        boolean offline;
 
         private String encode() {
             return time + "," + (manual ? 1 : 0) + "," + practitioners
-                    + "," + slots + "," + failures + "," + (unreachable ? 1 : 0);
+                    + "," + slots + "," + failures + "," + (unreachable ? 1 : offline ? 2 : 0);
         }
 
         private static Entry decode(String line) {
@@ -37,6 +39,7 @@ final class History {
                 e.slots = Integer.parseInt(f[3]);
                 e.failures = Integer.parseInt(f[4]);
                 e.unreachable = "1".equals(f[5]);
+                e.offline = "2".equals(f[5]);
                 return e;
             } catch (NumberFormatException ex) {
                 return null;

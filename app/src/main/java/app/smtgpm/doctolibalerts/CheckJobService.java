@@ -63,7 +63,7 @@ public final class CheckJobService extends JobService {
         long started = System.currentTimeMillis();
         worker = new Thread(() -> {
             boolean ok = checker.checkAll();
-            if (checker.checked > 0 || !ok) {
+            if (checker.checked > 0 || !ok || checker.offline) {
                 History.Entry entry = new History.Entry();
                 entry.time = started;
                 entry.manual = manual;
@@ -71,6 +71,7 @@ public final class CheckJobService extends JobService {
                 entry.slots = checker.slots;
                 entry.failures = checker.failures;
                 entry.unreachable = !ok;
+                entry.offline = checker.offline;
                 History.add(this, entry);
                 android.util.Log.i("DoctolibAlerts", "Check took " + (System.currentTimeMillis() - started)
                         + " ms for " + entry.practitioners + " practitioners");

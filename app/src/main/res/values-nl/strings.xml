@@ -172,6 +172,7 @@
     <string name="history_manual">op verzoek</string>
     <string name="history_auto">automatisch</string>
     <string name="history_unreachable">Doctolib niet bereikbaar</string>
+    <string name="history_offline">Geen netwerk (vliegtuigmodus?): niets gecontroleerd</string>
     <string name="history_counts">%1$d gecontroleerd · %2$d met een tijdslot</string>
     <string name="history_failures">\u0020· %1$d mislukt</string>
     <string name="history_empty">Nog geen controle.</string>

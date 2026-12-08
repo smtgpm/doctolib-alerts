@@ -179,6 +179,7 @@
     <string name="history_manual">su richiesta</string>
     <string name="history_auto">automatico</string>
     <string name="history_unreachable">Doctolib non raggiungibile</string>
+    <string name="history_offline">Nessuna rete (modalità aereo?): niente verificato</string>
     <string name="history_counts">%1$d controllati · %2$d con uno slot</string>
     <string name="history_failures">\u0020· %1$d non riusciti</string>
     <string name="history_empty">Nessun controllo per ora.</string>

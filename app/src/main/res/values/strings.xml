@@ -180,6 +180,7 @@
     <string name="history_manual">on request</string>
     <string name="history_auto">automatic</string>
     <string name="history_unreachable">Doctolib could not be reached</string>
+    <string name="history_offline">No network (airplane mode?): nothing checked</string>
     <string name="history_counts">%1$d checked · %2$d with a slot</string>
     <string name="history_failures">\u0020· %1$d failed</string>
     <string name="history_empty">No check yet.</string>

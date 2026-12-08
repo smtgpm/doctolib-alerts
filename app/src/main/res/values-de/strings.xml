@@ -172,6 +172,7 @@
     <string name="history_manual">auf Anfrage</string>
     <string name="history_auto">automatisch</string>
     <string name="history_unreachable">Doctolib nicht erreichbar</string>
+    <string name="history_offline">Kein Netz (Flugmodus?): nichts geprüft</string>
     <string name="history_counts">%1$d geprüft · %2$d mit Termin</string>
     <string name="history_failures">\u0020· %1$d fehlgeschlagen</string>
     <string name="history_empty">Noch keine Prüfung.</string>

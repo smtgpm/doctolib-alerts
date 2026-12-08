@@ -255,6 +255,7 @@ public final class MainActivity extends Activity {
                     .append(" · ").append(getString(e.manual ? R.string.history_manual : R.string.history_auto));
             text.append('\n');
             if (e.unreachable) text.append(getString(R.string.history_unreachable));
+            else if (e.offline) text.append(getString(R.string.history_offline));
             else {
                 text.append(getString(R.string.history_counts, e.practitioners, e.slots));
                 if (e.failures > 0) text.append(getString(R.string.history_failures, e.failures));

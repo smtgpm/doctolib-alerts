@@ -44,6 +44,11 @@ final class Checker {
     int checked;
     int slots;
     int failures;
+    /**
+     * Doctolib has no network (airplane mode, no signal): the check stopped at the first
+     * practitioner and changed nothing, as every other request would fail the same way.
+     */
+    boolean offline;
     /** Why Doctolib cannot be used at all (not installed, not patched, refusing), or null. */
     private String setupProblem;
 
@@ -64,6 +69,7 @@ final class Checker {
         }
         if (alerts.isEmpty()) return true;
         checked = slots = failures = 0;
+        offline = false;
         setupProblem = null;
         if (!DoctolibClient.isDoctolibInstalled(context)) {
             Notifier.setupProblem(context, context.getString(R.string.problem_not_installed));
@@ -79,6 +85,7 @@ final class Checker {
             for (Alert alert : alerts) {
                 if (stopped) break;
                 check(clients, alert);
+                if (offline) break;
                 store.saveResults(alert);
             }
             // Solved (or never there) once a check gets past the setup errors.
@@ -120,6 +127,12 @@ final class Checker {
                 p.lastError = null;
                 if (slot != null && slot.isBefore(end)) found.add(new Found(p, slot));
             } catch (Exception e) {
+                if (isOffline(e)) {
+                    Log.i(TAG, "No network, check stopped: " + e.getMessage());
+                    offline = true;
+                    checked = 0;
+                    return;
+                }
                 // One practitioner failing must not hide the others.
                 Log.w(TAG, "Availabilities of " + p.name + " failed: " + e.getMessage());
                 p.lastError = DoctolibClient.explain(context, e);
@@ -156,6 +169,15 @@ final class Checker {
                 alert.lastNotified = signature;
             }
         }
+    }
+
+    /**
+     * No network for Doctolib: the patch's service gave up loading its page, or (older patches)
+     * fetch() still fails once retried.
+     */
+    private static boolean isOffline(Exception e) {
+        String m = e.getMessage() == null ? "" : e.getMessage();
+        return m.startsWith("Doctolib did not answer: no network") || m.contains("Failed to fetch");
     }
 
     /** Practitioners with a slot and the day of their first one: a new or earlier slot changes it. */
