@@ -214,4 +214,10 @@
     <string name="check_waiting">Wartet · %1$s</string>
     <string name="just_now">gerade eben</string>
     <string name="recent_addresses">Letzte Adressen, oder geben Sie eine andere ein.</string>
+    <string name="no_extra_fees_only">Nur ohne Zusatzhonorar (Sektor 1, Frankreich)</string>
+    <string name="sector_1">Sektor 1: Kassentarife</string>
+    <string name="sector_2">Sektor 2: Zusatzhonorare</string>
+    <string name="sector_2_optam">Sektor 2 OPTAM: begrenzte Zusatzhonorare</string>
+    <string name="sector_none">Ohne Kassenvertrag: freie Honorare</string>
+    <string name="sector_centre">Gesundheitszentrum: Kassentarife</string>
 </resources>

@@ -222,4 +222,10 @@
     <string name="check_waiting">Waiting · %1$s</string>
     <string name="just_now">just now</string>
     <string name="recent_addresses">Recent addresses, or type another one.</string>
+    <string name="no_extra_fees_only">Only without extra fees (sector 1)</string>
+    <string name="sector_1">Sector 1: Sécurité sociale rates</string>
+    <string name="sector_2">Sector 2: extra fees</string>
+    <string name="sector_2_optam">Sector 2 OPTAM: capped extra fees</string>
+    <string name="sector_none">Not contracted: free fees, little reimbursed</string>
+    <string name="sector_centre">Health centre: Sécurité sociale rates</string>
 </resources>

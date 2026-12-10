@@ -344,6 +344,8 @@ final class DoctolibApi {
         long practiceId;
         Boolean allowNewPatients;
         boolean telehealth;
+        /** Doctolib's regulationSector (France): contracted_1, contracted_2, …, or null. */
+        String sector;
 
         Alert.Practitioner toPractitioner() {
             Alert.Practitioner p = new Alert.Practitioner();
@@ -407,6 +409,7 @@ final class DoctolibApi {
             hcp.agendaIds = Alert.longs(motive.optJSONArray("agendaIds"));
             hcp.practiceId = refs.optLong("practiceId");
             hcp.allowNewPatients = motive.isNull("allowNewPatients") ? null : motive.optBoolean("allowNewPatients");
+            hcp.sector = Alert.string(h, "regulationSector");
             // onlineBooking.telehealth says the profile offers video visits; the search page itself
             // asks for the availabilities of each result with telehealth=false.
             hcp.telehealth = false;

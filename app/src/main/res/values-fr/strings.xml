@@ -221,4 +221,10 @@
     <string name="check_waiting">En attente · %1$s</string>
     <string name="just_now">à l\'instant</string>
     <string name="recent_addresses">Adresses récentes, ou tapez-en une autre.</string>
+    <string name="no_extra_fees_only">Seulement sans dépassement (secteur 1)</string>
+    <string name="sector_1">Secteur 1 : tarifs Sécu</string>
+    <string name="sector_2">Secteur 2 : dépassements d\'honoraires</string>
+    <string name="sector_2_optam">Secteur 2 OPTAM : dépassements modérés</string>
+    <string name="sector_none">Non conventionné : tarifs libres, peu remboursés</string>
+    <string name="sector_centre">Centre de santé : tarifs Sécu</string>
 </resources>

@@ -221,4 +221,10 @@
     <string name="check_waiting">In attesa · %1$s</string>
     <string name="just_now">proprio ora</string>
     <string name="recent_addresses">Indirizzi recenti, o scrivine un altro.</string>
+    <string name="no_extra_fees_only">Solo senza supplementi (settore 1)</string>
+    <string name="sector_1">Settore 1: tariffe della Sécurité sociale</string>
+    <string name="sector_2">Settore 2: supplementi</string>
+    <string name="sector_2_optam">Settore 2 OPTAM: supplementi moderati</string>
+    <string name="sector_none">Non convenzionato: tariffe libere, poco rimborsate</string>
+    <string name="sector_centre">Centro di salute: tariffe della Sécurité sociale</string>
 </resources>

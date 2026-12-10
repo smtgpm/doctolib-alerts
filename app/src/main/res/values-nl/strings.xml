@@ -214,4 +214,10 @@
     <string name="check_waiting">Wacht · %1$s</string>
     <string name="just_now">zojuist</string>
     <string name="recent_addresses">Recente adressen, of typ een ander.</string>
+    <string name="no_extra_fees_only">Alleen zonder meerprijs (sector 1)</string>
+    <string name="sector_1">Sector 1: tarieven van de Sécurité sociale</string>
+    <string name="sector_2">Sector 2: meerprijs</string>
+    <string name="sector_2_optam">Sector 2 OPTAM: beperkte meerprijs</string>
+    <string name="sector_none">Niet geconventioneerd: vrije tarieven, weinig vergoed</string>
+    <string name="sector_centre">Gezondheidscentrum: tarieven van de Sécurité sociale</string>
 </resources>

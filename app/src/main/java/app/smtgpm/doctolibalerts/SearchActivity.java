@@ -88,6 +88,7 @@ public final class SearchActivity extends Activity {
     private LinearLayout resultsSection;
     private TextView summary;
     private CheckBox newPatientsOnly;
+    private CheckBox noExtraFees;
     private LinearLayout results;
     private Button more;
     /** Doctolib has no more results. */
@@ -311,6 +312,14 @@ public final class SearchActivity extends Activity {
 
         newPatientsOnly.setPadding(0, 0, 0, Ui.dp(this, 4));
         resultsSection.addView(newPatientsOnly);
+        noExtraFees = new CheckBox(this);
+        noExtraFees.setText(R.string.no_extra_fees_only);
+        noExtraFees.setTextColor(Ui.TEXT);
+        noExtraFees.setOnCheckedChangeListener((b, on) -> showResults());
+        noExtraFees.setPadding(0, 0, 0, Ui.dp(this, 4));
+        // Sectors are French: Doctolib Germany has none.
+        noExtraFees.setVisibility("fr".equals(site) ? View.VISIBLE : View.GONE);
+        resultsSection.addView(noExtraFees);
         LinearLayout tools = Ui.row(this);
         selectAll = new CheckBox(this);
         selectAll.setText(R.string.select_all);
@@ -645,6 +654,7 @@ public final class SearchActivity extends Activity {
             near++;
             if (byMotive && motivesFor(hcp).isEmpty()) continue;
             if (newPatientsOnly.isChecked() && Boolean.FALSE.equals(newPatients(hcp))) continue;
+            if (noExtraFees.isChecked() && !noExtraFees(hcp.sector)) continue;
             shown.add(hcp);
         }
         if (sortBySlot) {
@@ -766,6 +776,8 @@ public final class SearchActivity extends Activity {
         Set<String> names = new LinkedHashSet<>();
         for (DoctolibApi.Motive m : slotMotives(hcp)) names.add(key(m));
         text.append('\n').append(getString(R.string.motive, String.join(" / ", names)));
+        String sector = sectorName(hcp.sector);
+        if (sector != null) text.append('\n').append(sector);
         Boolean newPatients = newPatients(hcp);
         if (newPatients != null) {
             text.append('\n').append(getString(newPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
@@ -913,6 +925,24 @@ public final class SearchActivity extends Activity {
         if (readingProfiles) loading.setText(R.string.loading_profiles);
         else if (slots > 0) loading.setText(getString(R.string.loading_slots, slots));
         loading.setVisibility(readingProfiles || slots > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Contracted at the Sécurité sociale rates, without extra fees: sector 1 and health centres. */
+    private static boolean noExtraFees(String sector) {
+        return "contracted_1".equals(sector) || "organization_contracted".equals(sector);
+    }
+
+    /** The French sector, as patients know it; null when Doctolib does not give it. */
+    private String sectorName(String sector) {
+        if (sector == null) return null;
+        switch (sector) {
+            case "contracted_1": return getString(R.string.sector_1);
+            case "contracted_2": return getString(R.string.sector_2);
+            case "contracted_2_with_optam": return getString(R.string.sector_2_optam);
+            case "non_contracted": return getString(R.string.sector_none);
+            case "organization_contracted": return getString(R.string.sector_centre);
+            default: return null;
+        }
     }
 
     private synchronized DoctolibClient client() {
