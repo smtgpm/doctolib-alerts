@@ -419,23 +419,37 @@ public final class MainActivity extends Activity {
                 alert.practitioners.size(), alert.practitioners.size()) + " · " + alert.periodText(this)));
 
         OffsetDateTime first = null;
+        Alert.Practitioner firstBy = null;
         if (alert.enabled && !alert.isExpired()) {
             OffsetDateTime end = alert.end();
             for (Alert.Practitioner p : alert.practitioners) {
                 OffsetDateTime slot = AlertActivity.slot(p);
                 if (p.lastError == null && slot != null && slot.isBefore(end) && (first == null || slot.isBefore(first))) {
                     first = slot;
+                    firstBy = p;
                 }
             }
         }
         if (first != null) {
-            card.addView(Ui.slot(this, getString(R.string.slot_from, first.format(Checker.day()))));
+            String when = getString(R.string.slot_from, first.format(Checker.day()));
+            // Checks before the type was stored: known only when the practitioner has one.
+            String type = firstBy.lastSlotMotive != null ? firstBy.lastSlotMotive
+                    : firstBy.otherMotives.isEmpty() ? firstBy.visitMotiveName : null;
+            TextView slot = Ui.slot(this, when);
+            if (type != null) {
+                // The date in bold, the type of appointment under it.
+                android.text.SpannableString text = new android.text.SpannableString(when + "\n" + type);
+                text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, when.length(), 0);
+                slot.setTypeface(android.graphics.Typeface.DEFAULT);
+                slot.setText(text);
+            }
+            card.addView(slot);
         }
         String status = null;
         if (!alert.enabled) status = getString(R.string.paused);
         else if (alert.isExpired()) status = getString(R.string.expired);
         else if (alert.lastCheck > 0) {
-            CharSequence ago = DateUtils.getRelativeTimeSpanString(alert.lastCheck);
+            CharSequence ago = Ui.ago(this, alert.lastCheck);
             status = first == null ? alert.lastResult + " · " + ago : getString(R.string.checked_ago, ago);
         }
         else status = getString(R.string.not_checked_yet);

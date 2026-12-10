@@ -90,6 +90,8 @@ final class Alert {
         long lastCheck;
         /** First free slot found in the alert's period, or null. */
         String lastSlot;
+        /** Type of appointment of lastSlot, among the motives watched. */
+        String lastSlotMotive;
         String lastError;
 
         JSONObject toJson() throws JSONException {
@@ -98,7 +100,7 @@ final class Alert {
                     .put("agendaIds", new JSONArray(agendaIds)).put("practiceIds", new JSONArray(practiceIds))
                     .put("telehealth", telehealth).put("otherMotives", others())
                     .put("lastCheck", lastCheck)
-                    .put("lastSlot", lastSlot).put("lastError", lastError);
+                    .put("lastSlot", lastSlot).put("lastSlotMotive", lastSlotMotive).put("lastError", lastError);
         }
 
         static Practitioner fromJson(JSONObject o) {
@@ -120,6 +122,7 @@ final class Alert {
             }
             p.lastCheck = o.optLong("lastCheck");
             p.lastSlot = string(o, "lastSlot");
+            p.lastSlotMotive = string(o, "lastSlotMotive");
             p.lastError = string(o, "lastError");
             return p;
         }
@@ -311,6 +314,7 @@ final class Alert {
                         if (c.id.equals(p.id) && c.visitMotiveId == p.visitMotiveId) {
                             p.lastCheck = c.lastCheck;
                             p.lastSlot = c.lastSlot;
+                            p.lastSlotMotive = c.lastSlotMotive;
                             p.lastError = c.lastError;
                         }
                     }

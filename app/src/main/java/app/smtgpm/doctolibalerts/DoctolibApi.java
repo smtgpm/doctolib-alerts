@@ -166,10 +166,15 @@ final class DoctolibApi {
     static OffsetDateTime firstSlot(DoctolibClient client, Alert.Practitioner p, OffsetDateTime from)
             throws IOException, JSONException {
         OffsetDateTime first = null;
+        String motive = null;
         for (Alert.Motive m : p.motives()) {
             OffsetDateTime slot = week(client, m.id, m.agendaIds, m.practiceIds, m.telehealth, from).first;
-            if (slot != null && (first == null || slot.isBefore(first))) first = slot;
+            if (slot != null && (first == null || slot.isBefore(first))) {
+                first = slot;
+                motive = m.name;
+            }
         }
+        p.lastSlotMotive = motive;
         return first;
     }
 

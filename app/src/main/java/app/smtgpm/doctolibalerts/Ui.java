@@ -175,6 +175,15 @@ final class Ui {
     }
 
     /** A free slot, styled like Doctolib's slot buttons. */
+    /** "5 minutes ago", in lower case to follow a word ("Checked 5 minutes ago"); "just now" under a minute. */
+    static String ago(Context c, long time) {
+        if (System.currentTimeMillis() - time < android.text.format.DateUtils.MINUTE_IN_MILLIS) {
+            return c.getString(R.string.just_now);
+        }
+        String s = android.text.format.DateUtils.getRelativeTimeSpanString(time).toString();
+        return s.isEmpty() ? s : Character.toLowerCase(s.charAt(0)) + s.substring(1);
+    }
+
     static TextView slot(Activity a, CharSequence text) {
         TextView view = text(a, text);
         view.setTypeface(Typeface.DEFAULT_BOLD);

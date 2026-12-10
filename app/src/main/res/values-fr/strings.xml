@@ -122,18 +122,18 @@
     <string name="alert_name_example">Ex. Généraliste</string>
     <string name="notify_if_slot">Me prévenir s\'il y a un créneau…</string>
     <string name="mode_days">dans les prochains jours</string>
-    <string name="mode_before">avant une date</string>
+    <string name="mode_before">jusqu\'à une date (incluse)</string>
     <string name="mode_between">entre deux dates</string>
     <string name="days_count">Nombre de jours : </string>
     <string name="from_date">Du %1$s</string>
-    <string name="to_date">Au %1$s</string>
-    <string name="until_date">Jusqu\'au %1$s</string>
+    <string name="to_date">Au %1$s inclus</string>
+    <string name="until_date">Jusqu\'au %1$s inclus</string>
     <string name="edit_alert">Modifier l\'alerte</string>
     <string name="create_alert">Créer l\'alerte</string>
     <string name="default_alert_name">Alerte</string>
 
-    <string name="period_before">Créneau d\'ici le %1$s</string>
-    <string name="period_between">Créneau entre le %1$s et le %2$s</string>
+    <string name="period_before">Créneau d\'ici le %1$s inclus</string>
+    <string name="period_between">Créneau entre le %1$s et le %2$s inclus</string>
     <plurals name="period_days">
         <item quantity="one">Créneau dans les prochaines 24 h</item>
         <item quantity="many">Créneau dans les %d prochains jours</item>
@@ -219,4 +219,6 @@
     <string name="loading_slots">Chargement des créneaux… (%1$d restants)</string>
     <string name="checking_progress">Vérification… %1$d sur %2$d praticiens</string>
     <string name="check_waiting">En attente · %1$s</string>
+    <string name="just_now">à l\'instant</string>
+    <string name="recent_addresses">Adresses récentes, ou tapez-en une autre.</string>
 </resources>

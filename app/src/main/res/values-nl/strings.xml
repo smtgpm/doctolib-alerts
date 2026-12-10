@@ -118,18 +118,18 @@
     <string name="alert_name_example">Bijv. Huisarts</string>
     <string name="notify_if_slot">Laat het me weten als er een afspraak is…</string>
     <string name="mode_days">in de komende dagen</string>
-    <string name="mode_before">vóór een datum</string>
+    <string name="mode_before">tot en met een datum</string>
     <string name="mode_between">tussen twee datums</string>
     <string name="days_count">Aantal dagen: </string>
     <string name="from_date">Van %1$s</string>
-    <string name="to_date">Tot %1$s</string>
-    <string name="until_date">Tot %1$s</string>
+    <string name="to_date">Tot en met %1$s</string>
+    <string name="until_date">Tot en met %1$s</string>
     <string name="edit_alert">Melding bewerken</string>
     <string name="create_alert">Melding maken</string>
     <string name="default_alert_name">Melding</string>
 
-    <string name="period_before">Afspraak vóór %1$s</string>
-    <string name="period_between">Afspraak tussen %1$s en %2$s</string>
+    <string name="period_before">Afspraak tot en met %1$s</string>
+    <string name="period_between">Afspraak tussen %1$s en %2$s (inbegrepen)</string>
     <plurals name="period_days">
         <item quantity="one">Afspraak in de komende 24 uur</item>
         <item quantity="other">Afspraak in de komende %d dagen</item>
@@ -212,4 +212,6 @@
     <string name="loading_slots">Tijden laden… (nog %1$d)</string>
     <string name="checking_progress">Controleren… %1$d van %2$d zorgverleners</string>
     <string name="check_waiting">Wacht · %1$s</string>
+    <string name="just_now">zojuist</string>
+    <string name="recent_addresses">Recente adressen, of typ een ander.</string>
 </resources>

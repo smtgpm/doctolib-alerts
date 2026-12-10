@@ -122,18 +122,18 @@
     <string name="alert_name_example">Es. Medico di base</string>
     <string name="notify_if_slot">Avvisami se c\'è un appuntamento…</string>
     <string name="mode_days">nei prossimi giorni</string>
-    <string name="mode_before">prima di una data</string>
+    <string name="mode_before">fino a una data (inclusa)</string>
     <string name="mode_between">tra due date</string>
     <string name="days_count">Numero di giorni: </string>
     <string name="from_date">Dal %1$s</string>
-    <string name="to_date">Al %1$s</string>
-    <string name="until_date">Fino al %1$s</string>
+    <string name="to_date">Al %1$s incluso</string>
+    <string name="until_date">Fino al %1$s incluso</string>
     <string name="edit_alert">Modifica l\'avviso</string>
     <string name="create_alert">Crea l\'avviso</string>
     <string name="default_alert_name">Avviso</string>
 
-    <string name="period_before">Appuntamento entro il %1$s</string>
-    <string name="period_between">Appuntamento tra il %1$s e il %2$s</string>
+    <string name="period_before">Appuntamento entro il %1$s incluso</string>
+    <string name="period_between">Appuntamento tra il %1$s e il %2$s incluso</string>
     <plurals name="period_days">
         <item quantity="one">Appuntamento nelle prossime 24 ore</item>
         <item quantity="many">Appuntamento nei prossimi %d giorni</item>
@@ -219,4 +219,6 @@
     <string name="loading_slots">Caricamento degli orari… (%1$d rimanenti)</string>
     <string name="checking_progress">Verifica… %1$d di %2$d professionisti</string>
     <string name="check_waiting">In attesa · %1$s</string>
+    <string name="just_now">proprio ora</string>
+    <string name="recent_addresses">Indirizzi recenti, o scrivine un altro.</string>
 </resources>

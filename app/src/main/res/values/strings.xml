@@ -123,19 +123,19 @@
     <string name="alert_name_example">E.g. GP</string>
     <string name="notify_if_slot">Notify me if there is a slot…</string>
     <string name="mode_days">in the next days</string>
-    <string name="mode_before">before a date</string>
+    <string name="mode_before">until a date (included)</string>
     <string name="mode_between">between two dates</string>
     <string name="days_count">Number of days: </string>
     <string name="from_date">From %1$s</string>
-    <string name="to_date">To %1$s</string>
-    <string name="until_date">Until %1$s</string>
+    <string name="to_date">To %1$s (included)</string>
+    <string name="until_date">Until %1$s (included)</string>
     <string name="edit_alert">Edit the alert</string>
     <string name="create_alert">Create the alert</string>
     <string name="default_alert_name">Alert</string>
 
     <!-- Period -->
-    <string name="period_before">Slot by %1$s</string>
-    <string name="period_between">Slot between %1$s and %2$s</string>
+    <string name="period_before">Slot by %1$s included</string>
+    <string name="period_between">Slot between %1$s and %2$s included</string>
     <plurals name="period_days">
         <item quantity="one">Slot in the next 24 hours</item>
         <item quantity="other">Slot in the next %d days</item>
@@ -220,4 +220,6 @@
     <string name="loading_slots">Loading slots… (%1$d left)</string>
     <string name="checking_progress">Checking… %1$d of %2$d practitioners</string>
     <string name="check_waiting">Waiting · %1$s</string>
+    <string name="just_now">just now</string>
+    <string name="recent_addresses">Recent addresses, or type another one.</string>
 </resources>

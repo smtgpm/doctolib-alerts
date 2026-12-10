@@ -118,18 +118,18 @@
     <string name="alert_name_example">Z. B. Hausarzt</string>
     <string name="notify_if_slot">Benachrichtigen, wenn es einen Termin gibt…</string>
     <string name="mode_days">in den nächsten Tagen</string>
-    <string name="mode_before">vor einem Datum</string>
+    <string name="mode_before">bis zu einem Datum (einschließlich)</string>
     <string name="mode_between">zwischen zwei Daten</string>
     <string name="days_count">Anzahl der Tage: </string>
     <string name="from_date">Vom %1$s</string>
-    <string name="to_date">Bis %1$s</string>
-    <string name="until_date">Bis %1$s</string>
+    <string name="to_date">Bis einschließlich %1$s</string>
+    <string name="until_date">Bis einschließlich %1$s</string>
     <string name="edit_alert">Alarm bearbeiten</string>
     <string name="create_alert">Alarm erstellen</string>
     <string name="default_alert_name">Alarm</string>
 
-    <string name="period_before">Termin bis %1$s</string>
-    <string name="period_between">Termin zwischen %1$s und %2$s</string>
+    <string name="period_before">Termin bis einschließlich %1$s</string>
+    <string name="period_between">Termin zwischen %1$s und einschließlich %2$s</string>
     <plurals name="period_days">
         <item quantity="one">Termin in den nächsten 24 Stunden</item>
         <item quantity="other">Termin in den nächsten %d Tagen</item>
@@ -212,4 +212,6 @@
     <string name="loading_slots">Termine werden geladen… (noch %1$d)</string>
     <string name="checking_progress">Prüfung… %1$d von %2$d Behandlern</string>
     <string name="check_waiting">Wartet · %1$s</string>
+    <string name="just_now">gerade eben</string>
+    <string name="recent_addresses">Letzte Adressen, oder geben Sie eine andere ein.</string>
 </resources>

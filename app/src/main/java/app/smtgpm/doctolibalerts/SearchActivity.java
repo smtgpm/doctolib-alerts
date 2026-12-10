@@ -223,6 +223,7 @@ public final class SearchActivity extends Activity {
             selected.clear();
             updateAddButton();
             focus(where);
+            suggestWhere(where.getText().toString().trim());
         });
         // Part of the search: Doctolib has no distance filter, so farther results are left out
         // here, and their slots and profiles never read.
@@ -499,6 +500,7 @@ public final class SearchActivity extends Activity {
         if (location == null) {
             show(where, whereChosen, true);
             focus(where);
+            suggestWhere(where.getText().toString().trim());
         } else {
             startSearch();
         }
@@ -519,8 +521,13 @@ public final class SearchActivity extends Activity {
             ++generation;
             requestRunning = false;
             updateLoading();
-            setSuggestions(whereSuggestions, new ArrayList<>());
-            whereStatus.setText(R.string.where_status_initial);
+            // The last addresses picked, until the user types one.
+            List<View> rows = new ArrayList<>();
+            for (DoctolibApi.Place p : recentPlaces()) {
+                rows.add(suggestionRow("🕘 " + p.label, null, v -> choosePlace(p)));
+            }
+            setSuggestions(whereSuggestions, rows);
+            whereStatus.setText(rows.isEmpty() ? R.string.where_status_initial : R.string.recent_addresses);
             return;
         }
         whereStatus.setText(R.string.searching_address);
@@ -532,6 +539,42 @@ public final class SearchActivity extends Activity {
         });
     }
 
+    private static final int RECENT_PLACES = 3;
+
+    /** The last addresses picked, most recent first (per Doctolib site, as their ids differ). */
+    private List<DoctolibApi.Place> recentPlaces() {
+        List<DoctolibApi.Place> list = new ArrayList<>();
+        try {
+            org.json.JSONArray array = new org.json.JSONArray(getSharedPreferences("settings", MODE_PRIVATE)
+                    .getString("recentPlaces_" + site, "[]"));
+            for (int i = 0; i < array.length(); i++) {
+                org.json.JSONObject o = array.getJSONObject(i);
+                DoctolibApi.Place p = new DoctolibApi.Place();
+                p.id = o.getString("id");
+                p.label = o.getString("label");
+                list.add(p);
+            }
+        } catch (org.json.JSONException ignored) {
+            // A damaged list: start again.
+        }
+        return list;
+    }
+
+    private void rememberPlace(DoctolibApi.Place chosen) {
+        List<DoctolibApi.Place> list = recentPlaces();
+        list.removeIf(p -> p.id.equals(chosen.id));
+        list.add(0, chosen);
+        org.json.JSONArray array = new org.json.JSONArray();
+        try {
+            for (int i = 0; i < Math.min(RECENT_PLACES, list.size()); i++) {
+                array.put(new org.json.JSONObject().put("id", list.get(i).id).put("label", list.get(i).label));
+            }
+        } catch (org.json.JSONException e) {
+            return;
+        }
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putString("recentPlaces_" + site, array.toString()).apply();
+    }
+
     /** Validates the address: Doctolib locates it, then the search starts. */
     private void choosePlace(DoctolibApi.Place chosen) {
         setSuggestions(whereSuggestions, new ArrayList<>());
@@ -539,6 +582,7 @@ public final class SearchActivity extends Activity {
         request(whereStatus, client -> DoctolibApi.locate(client, specialty.slug, chosen), latLng -> {
             location = latLng;
             place = chosen;
+            rememberPlace(chosen);
             whereStatus.setText("");
             whereBody.setVisibility(View.GONE);
             whereChosen.setText(chosen.label);

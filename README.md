@@ -10,16 +10,29 @@
 > 👉 **Patches and how to apply them:** [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm#readme)
 > (open *Doctolib* in the list of patched apps) · step-by-step guide below: [1. Patch Doctolib with Morphe](#1-patch-doctolib-with-morphe)
 
-Companion app that searches Doctolib for free appointment slots, and watches them for you: it
-notifies you when one opens up, without Doctolib being open. It runs no search of its own: every request goes through the Doctolib app, patched with
-the **Allow Doctolib assistant** patch of [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm), which executes
-Doctolib's own search requests with the app's session.
+Find the appointment you actually need on Doctolib, not just a doctor.
+
+Doctolib's search finds practitioners by specialty and shows one visit motive for each, often not
+the one you want. Doctolib assistant searches by **type of appointment**: "First session of
+physiotherapy", "Shockwave session", "New patient", "Follow-up consultation"… Pick one or more,
+and you get the practitioners near you who offer them, with their **next free slot** for those
+very appointments.
+
+- 🔍 **Search now**: every practitioner offering the type of appointment you chose, within the
+  distance you set, with their next slot and their week of times. Sort by the earliest slot, and
+  tap a time to book it in Doctolib.
+- 🔔 **Or get an alert**: tick the practitioners (or "Select all") and make an alert of them. The
+  app checks them in the background and notifies you as soon as one has a free slot in the period
+  you chose, even with Doctolib closed.
+
+It runs no search of its own: every request goes through the Doctolib app, patched with the
+**Allow Doctolib assistant** patch of [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm),
+which executes Doctolib's own search requests with the app's session.
 
 <p>
-  <img src="docs/screenshots/home.png" alt="Alerts" width="200">
-  <img src="docs/screenshots/search.png" alt="Doctolib's suggestions" width="200">
-  <img src="docs/screenshots/address.png" alt="Address" width="200">
-  <img src="docs/screenshots/motives.png" alt="Types of appointment" width="200">
+  <img src="docs/screenshots/types.png" alt="Search by type of appointment, within 2 km" width="250">
+  <img src="docs/screenshots/search.png" alt="Next slot and week of each practitioner" width="250">
+  <img src="docs/screenshots/home.png" alt="Alerts, with the first slot and its type" width="250">
 </p>
 
 The app is in English, French, German, Italian and Dutch (Settings → Language). It searches
@@ -27,6 +40,20 @@ Doctolib France (doctolib.fr) or Doctolib Germany (doctolib.de): pick the countr
 Settings → Doctolib country (the Doctolib app is the same in both). Each practitioner keeps the
 country they were found in, and a shared or pasted link of either site works whatever the
 setting. Germany needs patches 1.8.0 or later (or a 1.8.0-dev prerelease).
+
+## Privacy
+
+- **No internet access.** The app does not have Android's internet permission, so it cannot
+  connect to anything, Doctolib included: every request is run by your Doctolib app, through the
+  patch. Its only permissions are notifications, starting its checks again after a reboot, and
+  asking to be left out of battery optimisation.
+- **No data collected.** No account, no analytics, no tracker, no ads, no crash reporting, no
+  library at all besides Android itself. Your alerts, searches, recent addresses and settings
+  stay on the phone, in the app's private storage, and are excluded from Android backups.
+- **Nothing sent anywhere else.** The only requests made are Doctolib's own (search,
+  practitioners' profiles and availabilities), made by Doctolib, to Doctolib.
+- **Open source** (GPL-3.0): the code is all in this repository, and the released APKs are built
+  from it by GitHub Actions.
 
 > [!WARNING]
 > Not affiliated with Doctolib. Every check is a request made by your Doctolib app, with its
@@ -107,30 +134,29 @@ Then search a specialty and an address, tick the practitioners to watch, and cho
 
 ## Search
 
-Search for an appointment: type a specialty or a name and pick one of Doctolib's suggestions, then
-type an address and pick one of Doctolib's places (that validates it). The results come closest
-first, 20 at a time, with their distance, visit motive, whether they take new patients and their
-next free slot. "Week" opens their seven days with the times, as in Doctolib, with arrows to the
-next weeks; tapping a time opens the profile in Doctolib to book it. "Sort" puts the earliest
-slots first.
-
-**Type of appointment** (optional): Doctolib's search gives one visit motive per practitioner,
-often not the one you need (a follow-up, a massage). The button reads the profiles of the results
-loaded (one request each, once) and shows every motive they offer as chips, most offered first,
-with a filter field. Tap one or more ("First session of physiotherapy", "First consultation of
-physiotherapy"…): only the practitioners offering one of them are shown, with the first slot among
-those they offer.
-
-To be notified, tick practitioners ("Select all" ticks every one shown) and make an alert of them.
-A practitioner offering several of the chosen types is watched for all of them.
+1. Type a specialty or a name and pick one of Doctolib's suggestions, then type an address and pick
+   one of Doctolib's places (that validates it); the last 3 addresses picked are suggested before
+   you type. Choose a **max distance** under the address (2 km by default).
+2. The results come closest first, 20 at a time, with their distance, visit motive, whether they
+   take new patients and their next free slot. Results past the max distance are never loaded.
+3. **Type of appointment**: Doctolib gives one visit motive per practitioner, often not the one you
+   need. This button reads the profiles of the results (one request each, once) and shows every
+   type of appointment they offer as chips, most offered first, with a filter field. Tap one or
+   more ("First session of physiotherapy", "Shockwave session"…): only the practitioners offering
+   one of them stay, each with its first slot among those types.
+4. "Week" opens a practitioner's seven days with the times, as in Doctolib, with arrows to the next
+   weeks; tapping a time opens the profile in Doctolib to book it. "Sort" puts the earliest slots
+   first.
+5. To be notified instead, tick practitioners ("Select all" ticks every one shown) and make an
+   alert of them. A practitioner offering several of the chosen types is watched for all of them.
 
 ## Alerts
 
 An alert is a named group of practitioners and a period:
 
 - within the next N days,
-- before a date,
-- or between two dates.
+- until a date, included,
+- or between two dates, both included.
 
 You are notified when one of its practitioners has a free slot in that period, and again only
 when the set of practitioners/days changes. Tapping the notification opens the earliest one in

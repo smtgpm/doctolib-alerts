@@ -140,7 +140,7 @@ public final class AlertActivity extends Activity {
         String status;
         if (CheckJobService.running) status = getString(R.string.checking);
         else if (alert.lastCheck > 0) status = alert.lastResult + " ("
-                + DateUtils.getRelativeTimeSpanString(alert.lastCheck) + ")";
+                + Ui.ago(this, alert.lastCheck) + ")";
         else status = getString(R.string.not_checked_yet);
         check.addView(Ui.hint(this, status), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         check.addView(Ui.small(this, getString(R.string.check), v -> {
