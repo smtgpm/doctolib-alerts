@@ -1,5 +1,15 @@
 # Doctolib assistant
 
+> [!IMPORTANT]
+> **⚠️ This app needs a patched Doctolib app**
+>
+> Doctolib assistant does **not** work with Doctolib from the Play Store. It has no network access
+> of its own: every search and check is run **by the Doctolib app**, which must be patched with
+> [Morphe](https://morphe.software) and the **Allow Doctolib assistant** patch (on by default).
+>
+> 👉 **Patches and how to apply them:** [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm#readme)
+> (open *Doctolib* in the list of patched apps) · step-by-step guide below: [1. Patch Doctolib with Morphe](#1-patch-doctolib-with-morphe)
+
 Companion app that searches Doctolib for free appointment slots, and watches them for you: it
 notifies you when one opens up, without Doctolib being open. It runs no search of its own: every request goes through the Doctolib app, patched with
 the **Allow Doctolib assistant** patch of [morphe-patches-smtgpm](https://github.com/smtgpm/morphe-patches-smtgpm), which executes
