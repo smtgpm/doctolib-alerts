@@ -47,6 +47,7 @@ public final class MainActivity extends Activity {
     private LinearLayout setup;
     private LinearLayout list;
     private TextView checking;
+    private ScrollView scroll;
     private Button interval;
 
     private final BroadcastReceiver checked = new BroadcastReceiver() {
@@ -105,9 +106,12 @@ public final class MainActivity extends Activity {
     // region UI
 
     private void buildUi() {
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         LinearLayout root = Ui.column(this);
+        // Rebuilding the list moved the focus to a button further down, and the page scrolled to it.
+        root.setFocusableInTouchMode(true);
+        root.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
         scroll.addView(root);
 
         // Navy band with a search field, as on Doctolib's home screen.
@@ -137,6 +141,8 @@ public final class MainActivity extends Activity {
         LinearLayout header = Ui.row(this);
         header.addView(Ui.section(this, getString(R.string.my_alerts)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         header.addView(Ui.small(this, getString(R.string.check_all), v -> {
+            // Scheduling the job again while it runs would stop it and start over.
+            if (CheckJobService.running) return;
             CheckJobService.runNow(this);
             checking.setText(R.string.check_requested);
             checking.setVisibility(View.VISIBLE);
@@ -182,6 +188,7 @@ public final class MainActivity extends Activity {
         refreshSetup();
         checking.setText(CheckJobService.running ? getString(R.string.checking) : "");
         checking.setVisibility(CheckJobService.running ? View.VISIBLE : View.GONE);
+        int scrollY = scroll.getScrollY();
         list.removeAllViews();
         List<Alert> alerts = store.load();
         if (alerts.isEmpty()) {
@@ -191,6 +198,7 @@ public final class MainActivity extends Activity {
             list.addView(empty);
         }
         for (Alert alert : alerts) list.addView(row(alert));
+        scroll.post(() -> scroll.scrollTo(0, scrollY));
     }
 
     /** What still prevents alerts from working, each with a way to fix it. */
@@ -431,7 +439,16 @@ public final class MainActivity extends Activity {
             status = first == null ? alert.lastResult + " · " + ago : getString(R.string.checked_ago, ago);
         }
         else status = getString(R.string.not_checked_yet);
+        boolean active = alert.enabled && !alert.isExpired() && !alert.practitioners.isEmpty();
+        if (CheckJobService.running && active) {
+            if (alert.id.equals(CheckJobService.currentAlert)) {
+                status = getString(R.string.checking_progress, CheckJobService.currentDone, CheckJobService.currentTotal);
+            } else if (alert.lastCheck < CheckJobService.runStarted) {
+                status = getString(R.string.check_waiting, status);
+            }
+        }
         TextView details = Ui.hint(this, status);
+        if (CheckJobService.running && alert.id.equals(CheckJobService.currentAlert)) details.setTextColor(Ui.BLUE);
         details.setPadding(0, Ui.dp(this, 6), 0, 0);
         card.addView(details);
         if (!alert.enabled || alert.isExpired()) card.setAlpha(0.6f);

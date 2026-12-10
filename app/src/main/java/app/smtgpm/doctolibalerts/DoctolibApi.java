@@ -165,11 +165,27 @@ final class DoctolibApi {
      */
     static OffsetDateTime firstSlot(DoctolibClient client, Alert.Practitioner p, OffsetDateTime from)
             throws IOException, JSONException {
-        return firstSlot(client, p.visitMotiveId, p.agendaIds, p.practiceIds, p.telehealth, from);
+        OffsetDateTime first = null;
+        for (Alert.Motive m : p.motives()) {
+            OffsetDateTime slot = week(client, m.id, m.agendaIds, m.practiceIds, m.telehealth, from).first;
+            if (slot != null && (first == null || slot.isBefore(first))) first = slot;
+        }
+        return first;
     }
 
-    static OffsetDateTime firstSlot(DoctolibClient client, long visitMotiveId, List<Long> agendaIds,
-                                    List<Long> practiceIds, boolean telehealth, OffsetDateTime from)
+    /** The free slots of the 7 days from {@code from}, and the first slot (maybe later). */
+    static final class Week {
+        final OffsetDateTime from;
+        final List<OffsetDateTime> slots = new ArrayList<>();
+        OffsetDateTime first;
+
+        Week(OffsetDateTime from) {
+            this.from = from;
+        }
+    }
+
+    static Week week(DoctolibClient client, long visitMotiveId, List<Long> agendaIds,
+                     List<Long> practiceIds, boolean telehealth, OffsetDateTime from)
             throws IOException, JSONException {
         // Seconds are required: OffsetDateTime.toString() drops them when they are zero (HTTP 400).
         String start = from.format(START_FORMAT);
@@ -179,6 +195,7 @@ final class DoctolibApi {
                 + "&agenda_ids=" + join(agendaIds)
                 + "&practice_ids=" + join(practiceIds);
         JSONObject o = new JSONObject(client.get(path).body);
+        Week week = new Week(from);
         JSONArray days = o.optJSONArray("availabilities");
         for (int i = 0; days != null && i < days.length(); i++) {
             JSONArray slots = days.getJSONObject(i).optJSONArray("slots");
@@ -187,10 +204,13 @@ final class DoctolibApi {
                 String date = slot instanceof JSONObject
                         ? ((JSONObject) slot).optString("start_date", null) : String.valueOf(slot);
                 OffsetDateTime parsed = parse(date);
-                if (parsed != null && !parsed.isBefore(from.minusMinutes(1))) return parsed;
+                if (parsed != null && !parsed.isBefore(from.minusMinutes(1))) week.slots.add(parsed);
             }
         }
-        return parse(o.isNull("next_slot") ? null : o.optString("next_slot", null));
+        week.slots.sort(null);
+        week.first = !week.slots.isEmpty() ? week.slots.get(0)
+                : parse(o.isNull("next_slot") ? null : o.optString("next_slot", null));
+        return week;
     }
 
     private static OffsetDateTime parse(String date) {

@@ -20,6 +20,11 @@ final class Checker {
      * availabilities of its 20 results at once; one at a time with a pause is gentler.
      */
     private static final long PAUSE_MS = 300;
+    /**
+     * A practitioner checked this recently keeps its result: pressing "Check" twice in a row
+     * asks Doctolib only once.
+     */
+    private static final long RECENT_MS = 60_000;
 
     /** Day and time of a slot, in the phone's language. */
     static DateTimeFormatter day() {
@@ -87,6 +92,8 @@ final class Checker {
                 check(clients, alert);
                 if (offline) break;
                 store.saveResults(alert);
+                // The home screen shows each alert as soon as it is checked.
+                CheckJobService.broadcast(context);
             }
             // Solved (or never there) once a check gets past the setup errors.
             if (checked > failures || setupProblem != null) Notifier.setupProblem(context, setupProblem);
@@ -104,8 +111,18 @@ final class Checker {
         OffsetDateTime end = alert.end();
         List<Found> found = new ArrayList<>();
         int failures = 0;
+        CheckJobService.currentAlert = alert.id;
+        CheckJobService.currentTotal = alert.practitioners.size();
+        CheckJobService.currentDone = 0;
+        CheckJobService.broadcast(context);
         for (Alert.Practitioner p : alert.practitioners) {
             if (stopped) return;
+            if (p.lastError == null && System.currentTimeMillis() - p.lastCheck < RECENT_MS) {
+                OffsetDateTime slot = AlertActivity.slot(p);
+                if (slot != null && !slot.isBefore(start) && slot.isBefore(end)) found.add(new Found(p, slot));
+                CheckJobService.currentDone++;
+                continue;
+            }
             p.lastCheck = System.currentTimeMillis();
             checked++;
             DoctolibClient client = clients.get(p.site);
@@ -141,6 +158,8 @@ final class Checker {
                 this.failures++;
             }
             Log.i(TAG, "Checked " + p.name + " in " + (System.currentTimeMillis() - p.lastCheck) + " ms");
+            CheckJobService.currentDone++;
+            CheckJobService.broadcast(context);
             Thread.sleep(PAUSE_MS);
         }
         slots += found.size();

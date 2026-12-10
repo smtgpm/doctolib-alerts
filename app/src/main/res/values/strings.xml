@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Doctolib alerts</string>
+    <string name="app_name">Doctolib assistant</string>
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
@@ -13,8 +13,8 @@
     <string name="delete">Delete</string>
     <string name="next">Next</string>
     <string name="save">Save</string>
-    <string name="new_alert">+ New alert</string>
-    <string name="new_alert_title">New alert</string>
+    <string name="new_alert">🔍 Search for an appointment</string>
+    <string name="new_alert_title">Search for an appointment</string>
     <string name="already_in_alert">Already in this alert</string>
     <string name="search_hint">🔍  Specialty, practitioner…</string>
     <string name="motive">Reason for visit: %1$s</string>
@@ -29,7 +29,7 @@
     </plurals>
 
     <!-- Home -->
-    <string name="headline">Get notified as soon as a slot opens up</string>
+    <string name="headline">Find a slot now, or get notified when one opens up</string>
     <string name="my_alerts">My alerts</string>
     <string name="check_all">Check all</string>
     <string name="check_requested">Check requested…</string>
@@ -38,8 +38,8 @@
     <string name="settings_hint">Android may delay checks while the phone sleeps. Searches go through the Doctolib app.</string>
     <string name="no_alerts">No alerts</string>
     <string name="no_alerts_hint">An alert groups practitioners and a period: you are notified as soon as one of them has a free slot in that period. You can also use \"Share\" on a profile in Doctolib.</string>
-    <string name="problem_not_installed">Doctolib is not installed. Install the version patched with \"Availability service\".</string>
-    <string name="problem_not_patched">The installed Doctolib is not patched with \"Availability service\": patch it again.</string>
+    <string name="problem_not_installed">Doctolib is not installed. Install the version patched with \"Allow Doctolib assistant\".</string>
+    <string name="problem_not_patched">The installed Doctolib is not patched with \"Allow Doctolib assistant\": patch it again.</string>
     <string name="problem_doctolib_battery">Doctolib runs the searches: while the phone sleeps, Android cuts its network. Tap the text \"Allow background usage\" (not the switch), then choose \"Unrestricted\".</string>
     <string name="problem_notifications">Notifications are off: you will not be notified.</string>
     <string name="problem_battery">Battery optimisation can space out the checks.</string>
@@ -69,7 +69,7 @@
     </plurals>
     <string name="search_practitioners">+ Search practitioners</string>
     <string name="add_by_link">+ Add with a Doctolib link</string>
-    <string name="share_tip">Tip: in Doctolib, \"Share\" on a practitioner\'s profile, then \"Doctolib alerts\", adds it too.</string>
+    <string name="share_tip">Tip: in Doctolib, \"Share\" on a practitioner\'s profile, then \"Doctolib assistant\", adds it too.</string>
     <string name="delete_alert">Delete the alert</string>
     <string name="delete_alert_confirm">Delete the alert \"%1$s\"?</string>
     <string name="first_slot_outside">First slot outside the period: %1$s</string>
@@ -84,7 +84,7 @@
     <string name="where_hint">📍  Where? Address, city, postcode</string>
     <string name="what_status_initial">Type at least 2 letters, then pick one of Doctolib\'s suggestions.</string>
     <string name="where_status_initial">Pick an address suggested by Doctolib.</string>
-    <string name="results_title">Tick the practitioners to watch</string>
+    <string name="results_title">Results</string>
     <string name="new_patients_only">Only those who accept new patients</string>
     <string name="more_results">Show 20 more results</string>
     <string name="searching_suggestions">Looking for suggestions…</string>
@@ -162,7 +162,7 @@
     <string name="view_alert">View the alert</string>
 
     <!-- Errors -->
-    <string name="error_not_installed">Doctolib is not installed, or not patched with \"Availability service\".</string>
+    <string name="error_not_installed">Doctolib is not installed, or not patched with \"Allow Doctolib assistant\".</string>
     <string name="error_refused">Doctolib refuses this app: its certificate is not in the patch option.</string>
     <string name="error_old_patch">The installed Doctolib was patched with an older version of the patches: patch it again.</string>
     <string name="error_no_answer">Doctolib does not answer. Check the connection and try again.</string>
@@ -195,4 +195,29 @@
     <string name="no_motive_found">None of these practitioners offers a type of appointment that can be booked online.</string>
     <string name="apply">Apply</string>
     <string name="clear_all">Clear all</string>
+    <string name="motive_chips_hint">Tap one or more types: each practitioner shows the first slot among those they offer.</string>
+    <string name="select_all">Select all</string>
+    <string name="sort_distance">Sort: distance ▾</string>
+    <string name="sort_soonest">Sort: soonest ▾</string>
+    <string name="tick_to_alert">Tick practitioners to make an alert</string>
+    <string name="tick_to_add">Tick practitioners to add them</string>
+    <string name="slots_loading">Looking for slots…</string>
+    <string name="slots_failed">⚠ Slots could not be read</string>
+    <string name="slots_none">No slot online</string>
+    <string name="next_slot">Next: %1$s</string>
+    <string name="week_show">Week ▾</string>
+    <string name="week_hide">Week ▴</string>
+    <string name="week_previous">‹ Previous</string>
+    <string name="week_next">Next ›</string>
+    <string name="week_book_hint">Tap a time to book it in Doctolib.</string>
+    <string name="motive_show_all">+ %1$d more</string>
+    <string name="max_distance">Max distance: %1$s ▾</string>
+    <string name="max_distance_none">no limit</string>
+    <string name="max_distance_title">Maximum distance from the address</string>
+    <string name="results_within">%1$d results within %2$d km, closest first%3$s. Long press: open the profile in Doctolib.</string>
+    <string name="results_within_more">%1$d results within %2$d km so far, closest first%3$s; “Show 20 more results” loads the next ones. Long press: open the profile in Doctolib.</string>
+    <string name="loading_profiles">Reading the practitioners\' profiles…</string>
+    <string name="loading_slots">Loading slots… (%1$d left)</string>
+    <string name="checking_progress">Checking… %1$d of %2$d practitioners</string>
+    <string name="check_waiting">Waiting · %1$s</string>
 </resources>

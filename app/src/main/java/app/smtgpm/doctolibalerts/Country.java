@@ -8,7 +8,7 @@ import android.net.Uri;
  * so a practitioner keeps the site it was found on.
  */
 final class Country {
-    /** Sites the "Availability service" patch can open; the first is the default. */
+    /** Sites the "Allow Doctolib assistant" patch can open; the first is the default. */
     static final String[] CODES = {"fr", "de"};
     private static final int[] NAMES = {R.string.country_fr, R.string.country_de};
 

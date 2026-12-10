@@ -22,6 +22,15 @@ public final class CheckJobService extends JobService {
 
     /** True while a check runs, for the screens. */
     static volatile boolean running;
+    /** When the running check started, the alert it is on and its progress, for the screens. */
+    static volatile long runStarted;
+    static volatile String currentAlert;
+    static volatile int currentDone;
+    static volatile int currentTotal;
+
+    static void broadcast(Context context) {
+        context.sendBroadcast(new android.content.Intent(MainActivity.ACTION_CHECKED).setPackage(context.getPackageName()));
+    }
 
     private Thread worker;
     private Checker checker;
@@ -57,10 +66,12 @@ public final class CheckJobService extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         checker = new Checker(this);
-        running = true;
-        sendBroadcast(new android.content.Intent(MainActivity.ACTION_CHECKED).setPackage(getPackageName()));
-        boolean manual = params.getJobId() == NOW_JOB;
         long started = System.currentTimeMillis();
+        runStarted = started;
+        currentAlert = null;
+        running = true;
+        broadcast(this);
+        boolean manual = params.getJobId() == NOW_JOB;
         worker = new Thread(() -> {
             boolean ok = checker.checkAll();
             if (checker.checked > 0 || !ok || checker.offline) {
@@ -77,7 +88,8 @@ public final class CheckJobService extends JobService {
                         + " ms for " + entry.practitioners + " practitioners");
             }
             running = false;
-            sendBroadcast(new android.content.Intent(MainActivity.ACTION_CHECKED).setPackage(getPackageName()));
+            currentAlert = null;
+            broadcast(this);
             jobFinished(params, !ok && params.getJobId() == NOW_JOB);
         }, "doctolib-check");
         worker.start();

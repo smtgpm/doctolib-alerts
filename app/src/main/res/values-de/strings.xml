@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Doctolib-Alarme</string>
+    <string name="app_name">Doctolib assistant</string>
 
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
@@ -12,8 +12,8 @@
     <string name="delete">Löschen</string>
     <string name="next">Weiter</string>
     <string name="save">Speichern</string>
-    <string name="new_alert">+ Neuer Alarm</string>
-    <string name="new_alert_title">Neuer Alarm</string>
+    <string name="new_alert">🔍 Termin suchen</string>
+    <string name="new_alert_title">Termin suchen</string>
     <string name="already_in_alert">Bereits in diesem Alarm</string>
     <string name="search_hint">🔍  Fachgebiet, Behandler…</string>
     <string name="motive">Besuchsgrund: %1$s</string>
@@ -27,7 +27,7 @@
         <item quantity="other">%d Behandler</item>
     </plurals>
 
-    <string name="headline">Werden Sie benachrichtigt, sobald ein Termin frei wird</string>
+    <string name="headline">Jetzt einen Termin finden oder benachrichtigt werden, sobald einer frei wird</string>
     <string name="my_alerts">Meine Alarme</string>
     <string name="check_all">Alle prüfen</string>
     <string name="check_requested">Prüfung angefordert…</string>
@@ -36,8 +36,8 @@
     <string name="settings_hint">Android kann Prüfungen verzögern, während das Telefon schläft. Die Suchen laufen über die Doctolib-App.</string>
     <string name="no_alerts">Keine Alarme</string>
     <string name="no_alerts_hint">Ein Alarm fasst Behandler und einen Zeitraum zusammen: Sie werden benachrichtigt, sobald einer von ihnen in diesem Zeitraum einen freien Termin hat. Sie können auch \"Teilen\" auf einem Profil in Doctolib verwenden.</string>
-    <string name="problem_not_installed">Doctolib ist nicht installiert. Installieren Sie die mit \"Availability service\" gepatchte Version.</string>
-    <string name="problem_not_patched">Das installierte Doctolib ist nicht mit \"Availability service\" gepatcht: patchen Sie es erneut.</string>
+    <string name="problem_not_installed">Doctolib ist nicht installiert. Installieren Sie die mit \"Allow Doctolib assistant\" gepatchte Version.</string>
+    <string name="problem_not_patched">Das installierte Doctolib ist nicht mit \"Allow Doctolib assistant\" gepatcht: patchen Sie es erneut.</string>
     <string name="problem_doctolib_battery">Doctolib führt die Suchen aus: Im Ruhezustand trennt Android sein Netzwerk. Tippen Sie auf den Text \"Hintergrundnutzung zulassen\" (nicht auf den Schalter) und wählen Sie dann \"Uneingeschränkt\".</string>
     <string name="problem_notifications">Benachrichtigungen sind deaktiviert: Sie werden nicht benachrichtigt.</string>
     <string name="problem_battery">Die Akku-Optimierung kann die Prüfungen seltener machen.</string>
@@ -66,7 +66,7 @@
     </plurals>
     <string name="search_practitioners">+ Behandler suchen</string>
     <string name="add_by_link">+ Mit Doctolib-Link hinzufügen</string>
-    <string name="share_tip">Tipp: In Doctolib fügt \"Teilen\" auf dem Profil eines Behandlers und dann \"Doctolib-Alarme\" ihn ebenfalls hinzu.</string>
+    <string name="share_tip">Tipp: In Doctolib fügt \"Teilen\" auf dem Profil eines Behandlers und dann \"Doctolib assistant\" ihn ebenfalls hinzu.</string>
     <string name="delete_alert">Alarm löschen</string>
     <string name="delete_alert_confirm">Den Alarm \"%1$s\" löschen?</string>
     <string name="first_slot_outside">Erster Termin außerhalb des Zeitraums: %1$s</string>
@@ -80,7 +80,7 @@
     <string name="where_hint">📍  Wo? Adresse, Ort, Postleitzahl</string>
     <string name="what_status_initial">Geben Sie mindestens 2 Buchstaben ein und wählen Sie dann einen Vorschlag von Doctolib.</string>
     <string name="where_status_initial">Wählen Sie eine von Doctolib vorgeschlagene Adresse.</string>
-    <string name="results_title">Behandler zum Beobachten auswählen</string>
+    <string name="results_title">Ergebnisse</string>
     <string name="new_patients_only">Nur die, die neue Patienten annehmen</string>
     <string name="more_results">20 weitere Ergebnisse anzeigen</string>
     <string name="searching_suggestions">Vorschläge werden gesucht…</string>
@@ -154,7 +154,7 @@
     </plurals>
     <string name="view_alert">Alarm ansehen</string>
 
-    <string name="error_not_installed">Doctolib ist nicht installiert oder nicht mit \"Availability service\" gepatcht.</string>
+    <string name="error_not_installed">Doctolib ist nicht installiert oder nicht mit \"Allow Doctolib assistant\" gepatcht.</string>
     <string name="error_refused">Doctolib lehnt diese App ab: Ihr Zertifikat steht nicht in der Patch-Option.</string>
     <string name="error_old_patch">Das installierte Doctolib wurde mit einer älteren Version der Patches gepatcht: patchen Sie es erneut.</string>
     <string name="error_no_answer">Doctolib antwortet nicht. Prüfen Sie die Verbindung und versuchen Sie es erneut.</string>
@@ -187,4 +187,29 @@
     <string name="no_motive_found">Keiner dieser Behandler bietet eine online buchbare Terminart an.</string>
     <string name="apply">Anwenden</string>
     <string name="clear_all">Alle löschen</string>
+    <string name="motive_chips_hint">Tippen Sie eine oder mehrere Terminarten an: jeder Behandler zeigt den ersten freien Termin unter seinen Arten.</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="sort_distance">Sortierung: Entfernung ▾</string>
+    <string name="sort_soonest">Sortierung: frühester ▾</string>
+    <string name="tick_to_alert">Behandler auswählen, um einen Alarm zu erstellen</string>
+    <string name="tick_to_add">Behandler auswählen, um sie hinzuzufügen</string>
+    <string name="slots_loading">Suche nach Terminen…</string>
+    <string name="slots_failed">⚠ Termine nicht gelesen</string>
+    <string name="slots_none">Kein Online-Termin</string>
+    <string name="next_slot">Nächster Termin: %1$s</string>
+    <string name="week_show">Woche ▾</string>
+    <string name="week_hide">Woche ▴</string>
+    <string name="week_previous">‹ Vorherige</string>
+    <string name="week_next">Nächste ›</string>
+    <string name="week_book_hint">Tippen Sie auf eine Uhrzeit, um in Doctolib zu buchen.</string>
+    <string name="motive_show_all">+ %1$d weitere</string>
+    <string name="max_distance">Max. Entfernung: %1$s ▾</string>
+    <string name="max_distance_none">unbegrenzt</string>
+    <string name="max_distance_title">Maximale Entfernung von der Adresse</string>
+    <string name="results_within">%1$d Ergebnisse im Umkreis von %2$d km, die nächsten zuerst%3$s. Lange drücken: Profil in Doctolib öffnen.</string>
+    <string name="results_within_more">Bisher %1$d Ergebnisse im Umkreis von %2$d km, die nächsten zuerst%3$s; „20 weitere Ergebnisse anzeigen“ lädt die nächsten. Lange drücken: Profil in Doctolib öffnen.</string>
+    <string name="loading_profiles">Profile der Behandler werden gelesen…</string>
+    <string name="loading_slots">Termine werden geladen… (noch %1$d)</string>
+    <string name="checking_progress">Prüfung… %1$d von %2$d Behandlern</string>
+    <string name="check_waiting">Wartet · %1$s</string>
 </resources>

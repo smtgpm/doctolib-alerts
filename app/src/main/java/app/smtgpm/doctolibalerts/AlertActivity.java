@@ -203,7 +203,7 @@ public final class AlertActivity extends Activity {
         info.addView(name);
         if (p.detail != null && !p.detail.isEmpty()) info.addView(Ui.hint(this, p.detail));
         LinearLayout motive = Ui.row(this);
-        motive.addView(Ui.hint(this, getString(R.string.motive, p.telehealth ? getString(R.string.motive_video, p.visitMotiveName) : p.visitMotiveName)),
+        motive.addView(Ui.hint(this, getString(R.string.motive, Ui.motiveNames(this, p))),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (p.link != null) motive.addView(Ui.small(this, getString(R.string.change), v -> changeMotive(p)));
         info.addView(motive);

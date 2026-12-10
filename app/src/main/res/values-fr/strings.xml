@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Alertes Doctolib</string>
+    <string name="app_name">Doctolib assistant</string>
 
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>
@@ -12,8 +12,8 @@
     <string name="delete">Supprimer</string>
     <string name="next">Suivant</string>
     <string name="save">Enregistrer</string>
-    <string name="new_alert">+ Nouvelle alerte</string>
-    <string name="new_alert_title">Nouvelle alerte</string>
+    <string name="new_alert">🔍 Chercher un RDV</string>
+    <string name="new_alert_title">Chercher un RDV</string>
     <string name="already_in_alert">Déjà dans cette alerte</string>
     <string name="search_hint">🔍  Spécialité, praticien…</string>
     <string name="motive">Motif : %1$s</string>
@@ -28,7 +28,7 @@
         <item quantity="other">%d praticiens</item>
     </plurals>
 
-    <string name="headline">Soyez prévenu dès qu\'un créneau se libère</string>
+    <string name="headline">Trouvez un créneau maintenant, ou soyez prévenu dès qu\'il s\'en libère un</string>
     <string name="my_alerts">Mes alertes</string>
     <string name="check_all">Tout vérifier</string>
     <string name="check_requested">Vérification demandée…</string>
@@ -37,8 +37,8 @@
     <string name="settings_hint">Android peut retarder les vérifications quand le téléphone est en veille. Les recherches passent par l\'app Doctolib.</string>
     <string name="no_alerts">Aucune alerte</string>
     <string name="no_alerts_hint">Une alerte regroupe des praticiens et une période : vous êtes prévenu dès que l\'un d\'eux a un créneau libre dans cette période. Vous pouvez aussi utiliser « Partager » sur une fiche dans Doctolib.</string>
-    <string name="problem_not_installed">Doctolib n\'est pas installé. Installez la version patchée avec « Availability service ».</string>
-    <string name="problem_not_patched">Le Doctolib installé n\'est pas patché avec « Availability service » : repatchez-le.</string>
+    <string name="problem_not_installed">Doctolib n\'est pas installé. Installez la version patchée avec « Allow Doctolib assistant ».</string>
+    <string name="problem_not_patched">Le Doctolib installé n\'est pas patché avec « Allow Doctolib assistant » : repatchez-le.</string>
     <string name="problem_doctolib_battery">Doctolib fait les recherches : en veille, Android lui coupe le réseau. Touchez le texte « Utilisation en arrière-plan » (pas l\'interrupteur), puis choisissez « Sans restriction ».</string>
     <string name="problem_notifications">Les notifications sont désactivées : vous ne serez pas prévenu.</string>
     <string name="problem_battery">L\'optimisation de batterie peut espacer les vérifications.</string>
@@ -68,7 +68,7 @@
     </plurals>
     <string name="search_practitioners">+ Rechercher des praticiens</string>
     <string name="add_by_link">+ Ajouter par lien Doctolib</string>
-    <string name="share_tip">Astuce : dans Doctolib, « Partager » sur la fiche d\'un praticien puis « Alertes Doctolib » l\'ajoute aussi.</string>
+    <string name="share_tip">Astuce : dans Doctolib, « Partager » sur la fiche d\'un praticien puis « Doctolib assistant » l\'ajoute aussi.</string>
     <string name="delete_alert">Supprimer l\'alerte</string>
     <string name="delete_alert_confirm">Supprimer l\'alerte « %1$s » ?</string>
     <string name="first_slot_outside">Premier créneau hors période : %1$s</string>
@@ -82,7 +82,7 @@
     <string name="where_hint">📍  Où ? Adresse, ville, code postal</string>
     <string name="what_status_initial">Tapez au moins 2 lettres puis choisissez une suggestion de Doctolib.</string>
     <string name="where_status_initial">Choisissez une adresse proposée par Doctolib.</string>
-    <string name="results_title">Cochez les praticiens à surveiller</string>
+    <string name="results_title">Résultats</string>
     <string name="new_patients_only">Seulement ceux qui acceptent les nouveaux patients</string>
     <string name="more_results">Afficher 20 résultats de plus</string>
     <string name="searching_suggestions">Recherche de suggestions…</string>
@@ -161,7 +161,7 @@
     </plurals>
     <string name="view_alert">Voir l\'alerte</string>
 
-    <string name="error_not_installed">Doctolib n\'est pas installé, ou pas patché avec « Availability service ».</string>
+    <string name="error_not_installed">Doctolib n\'est pas installé, ou pas patché avec « Allow Doctolib assistant ».</string>
     <string name="error_refused">Doctolib refuse cette app : son certificat n\'est pas dans l\'option du patch.</string>
     <string name="error_old_patch">Le Doctolib installé a été patché avec une ancienne version des patchs : repatchez-le.</string>
     <string name="error_no_answer">Doctolib ne répond pas. Vérifiez la connexion et réessayez.</string>
@@ -194,4 +194,29 @@
     <string name="no_motive_found">Aucun de ces praticiens ne propose de type de rendez-vous réservable en ligne.</string>
     <string name="apply">Appliquer</string>
     <string name="clear_all">Tout effacer</string>
+    <string name="motive_chips_hint">Touchez un ou plusieurs types : chaque praticien affiche le premier créneau parmi ceux qu\'il propose.</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="sort_distance">Tri : distance ▾</string>
+    <string name="sort_soonest">Tri : le plus tôt ▾</string>
+    <string name="tick_to_alert">Cochez des praticiens pour en faire une alerte</string>
+    <string name="tick_to_add">Cochez des praticiens pour les ajouter</string>
+    <string name="slots_loading">Recherche des créneaux…</string>
+    <string name="slots_failed">⚠ Créneaux non lus</string>
+    <string name="slots_none">Aucun créneau en ligne</string>
+    <string name="next_slot">Prochain RDV : %1$s</string>
+    <string name="week_show">Semaine ▾</string>
+    <string name="week_hide">Semaine ▴</string>
+    <string name="week_previous">‹ Précédente</string>
+    <string name="week_next">Suivante ›</string>
+    <string name="week_book_hint">Touchez une heure pour réserver dans Doctolib.</string>
+    <string name="motive_show_all">+ %1$d autres</string>
+    <string name="max_distance">Distance max : %1$s ▾</string>
+    <string name="max_distance_none">sans limite</string>
+    <string name="max_distance_title">Distance maximale depuis l\'adresse</string>
+    <string name="results_within">%1$d résultats à moins de %2$d km, du plus proche au plus loin%3$s. Appui long : voir la fiche dans Doctolib.</string>
+    <string name="results_within_more">%1$d résultats à moins de %2$d km pour l\'instant, du plus proche au plus loin%3$s ; « Afficher 20 résultats de plus » charge la suite. Appui long : voir la fiche dans Doctolib.</string>
+    <string name="loading_profiles">Lecture des fiches des praticiens…</string>
+    <string name="loading_slots">Chargement des créneaux… (%1$d restants)</string>
+    <string name="checking_progress">Vérification… %1$d sur %2$d praticiens</string>
+    <string name="check_waiting">En attente · %1$s</string>
 </resources>

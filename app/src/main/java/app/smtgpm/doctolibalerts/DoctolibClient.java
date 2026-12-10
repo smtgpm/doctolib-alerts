@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Talks to the AvailabilityService that the "Availability service" patch adds to Doctolib. The
+ * Talks to the AvailabilityService that the "Allow Doctolib assistant" patch adds to Doctolib. The
  * service runs each request from the site of {@link #site} (www.doctolib.fr or www.doctolib.de)
  * inside the Doctolib app. Blocking: call it from a background thread.
  */
@@ -97,7 +97,7 @@ final class DoctolibClient implements Closeable {
         });
     }
 
-    /** Whether the installed Doctolib has the service of the "Availability service" patch. */
+    /** Whether the installed Doctolib has the service of the "Allow Doctolib assistant" patch. */
     static boolean hasService(Context context) {
         try {
             context.getPackageManager().getServiceInfo(new ComponentName(DOCTOLIB_PACKAGE, SERVICE), 0);
@@ -151,7 +151,7 @@ final class DoctolibClient implements Closeable {
                 throw new IOException("Doctolib refused the connection", e);
             }
             if (!bound) {
-                throw new IOException("Doctolib is not installed or not patched with \"Availability service\"");
+                throw new IOException("Doctolib is not installed or not patched with \"Allow Doctolib assistant\"");
             }
         }
         try {

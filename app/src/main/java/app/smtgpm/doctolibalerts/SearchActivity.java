@@ -29,7 +29,12 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -85,6 +90,18 @@ public final class SearchActivity extends Activity {
     private CheckBox newPatientsOnly;
     private LinearLayout results;
     private Button more;
+    /** Doctolib has no more results. */
+    private boolean lastPage;
+    /** Doctolib's count of results, at any distance. */
+    private int total;
+    /** Results farther than this are not shown, in km (0: no limit); remembered. */
+    private int maxKm;
+    private static final int[] MAX_KM = {0, 1, 2, 5, 10, 20, 50};
+    private static final int DEFAULT_MAX_KM = 2;
+    /** A request of the search fields (suggestions, place, results page) is running. */
+    private boolean requestRunning;
+    private TextView loading;
+    private Button maxDistance;
     private Button add;
     private ProgressBar progress;
 
@@ -110,6 +127,29 @@ public final class SearchActivity extends Activity {
     private static final int PARALLEL_PROFILES = 4;
     /** The types of appointment to watch (motive names); empty: the one Doctolib's search picked. */
     private final Set<String> chosenMotives = new LinkedHashSet<>();
+    /** The panel of the types of appointment, as chips to tick, with a filter. */
+    private LinearLayout motivePanel;
+    private EditText motiveFilter;
+    private FlowLayout motiveChips;
+    private boolean allMotivesShown;
+    private static final int CHIPS_SHOWN = 8;
+
+    /** Slots read at the same time, as for the profiles. */
+    private final ExecutorService slotPool = Executors.newFixedThreadPool(PARALLEL_PROFILES);
+    /** Weeks of slots read, by profile, motive and first day; kept while the screen is open. */
+    private final Map<String, DoctolibApi.Week> weeks = new ConcurrentHashMap<>();
+    private final Set<String> weeksLoading = ConcurrentHashMap.newKeySet();
+    private final Set<String> weeksFailed = ConcurrentHashMap.newKeySet();
+    /** Practitioners whose week is open, with its first day. */
+    private final Map<DoctolibApi.Hcp, LocalDate> openWeeks = new HashMap<>();
+    /** The slot area of each card shown, filled again as slots come in. */
+    private final Map<DoctolibApi.Hcp, LinearLayout> slotAreas = new HashMap<>();
+    private boolean slotsRefreshPending;
+    private boolean sortBySlot;
+    private CheckBox selectAll;
+    private Button sortButton;
+    /** The results shown, in their order (filters applied). */
+    private final List<DoctolibApi.Hcp> shown = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -141,6 +181,7 @@ public final class SearchActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        slotPool.shutdownNow();
         doctolib.execute(() -> {
             if (client != null) client.close();
         });
@@ -183,6 +224,14 @@ public final class SearchActivity extends Activity {
             updateAddButton();
             focus(where);
         });
+        // Part of the search: Doctolib has no distance filter, so farther results are left out
+        // here, and their slots and profiles never read.
+        maxKm = getSharedPreferences("settings", MODE_PRIVATE).getInt("maxKm", DEFAULT_MAX_KM);
+        maxDistance = Ui.small(this, "", v -> chooseMaxDistance());
+        maxDistance.setTextColor(0xFFFFFFFF);
+        maxDistance.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        whereSection.addView(maxDistance);
+        showMaxDistance();
         band.addView(whereSection);
         screen.addView(band);
 
@@ -220,20 +269,59 @@ public final class SearchActivity extends Activity {
         resultsSection.addView(resultsTitle);
         summary = Ui.hint(this, "");
         resultsSection.addView(summary);
-        motiveButton = Ui.secondary(this, "", v -> readProfiles(this::chooseMotives));
+        loading = Ui.hint(this, "");
+        loading.setTextColor(Ui.BLUE);
+        loading.setVisibility(View.GONE);
+        resultsSection.addView(loading);
+        motiveButton = Ui.secondary(this, "", v -> toggleMotivePanel());
         GradientDrawable border = Ui.rounded(this, 0x00000000, 8);
         border.setStroke(Ui.dp(this, 1), Ui.BLUE);
         motiveFill = new ClipDrawable(Ui.rounded(this, 0xFFB9D9F5, 8), Gravity.START, ClipDrawable.HORIZONTAL);
         motiveButton.setBackground(Ui.ripple(this, new LayerDrawable(new Drawable[]{
                 Ui.rounded(this, 0xFFFFFFFF, 8), motiveFill, border}), 8));
         resultsSection.addView(motiveButton);
+        motivePanel = Ui.column(this);
+        motivePanel.setVisibility(View.GONE);
+        motivePanel.addView(Ui.hint(this, getString(R.string.motive_chips_hint)));
+        motiveFilter = Ui.field(this, motivePanel, getString(R.string.motive_list_filter), null, InputType.TYPE_CLASS_TEXT);
+        motiveFilter.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence t, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence t, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable t) {
+                buildChips();
+            }
+        });
+        motiveChips = new FlowLayout(this, Ui.dp(this, 6));
+        motiveChips.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+        motivePanel.addView(motiveChips);
+        resultsSection.addView(motivePanel);
         updateMotiveButton();
         newPatientsOnly = new CheckBox(this);
         newPatientsOnly.setText(R.string.new_patients_only);
         newPatientsOnly.setTextColor(Ui.TEXT);
         newPatientsOnly.setOnCheckedChangeListener((b, on) -> showResults());
+
         newPatientsOnly.setPadding(0, 0, 0, Ui.dp(this, 4));
         resultsSection.addView(newPatientsOnly);
+        LinearLayout tools = Ui.row(this);
+        selectAll = new CheckBox(this);
+        selectAll.setText(R.string.select_all);
+        selectAll.setTextColor(Ui.TEXT);
+        selectAll.setOnClickListener(v -> selectAllShown(selectAll.isChecked()));
+        tools.addView(selectAll, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        sortButton = Ui.small(this, "", v -> {
+            sortBySlot = !sortBySlot;
+            showResults();
+        });
+        tools.addView(sortButton);
+        resultsSection.addView(tools);
         results = Ui.column(this);
         resultsSection.addView(results);
         more = Ui.secondary(this, getString(R.string.more_results), v -> loadPage());
@@ -352,21 +440,23 @@ public final class SearchActivity extends Activity {
      */
     private <T> void request(TextView status, Ui.DoctolibCall<T> call, Consumer<T> done) {
         int id = ++generation;
-        progress.setVisibility(View.VISIBLE);
+        requestRunning = true;
+        updateLoading();
         doctolib.execute(() -> {
             try {
-                if (client == null) client = new DoctolibClient(this, site);
-                T result = call.call(client);
+                T result = call.call(client());
                 main.post(() -> {
                     if (id != generation || isFinishing()) return;
-                    progress.setVisibility(View.INVISIBLE);
+                    requestRunning = false;
+                    updateLoading();
                     done.accept(result);
                 });
             } catch (Exception e) {
                 Log.w("DoctolibAlerts", "Request failed", e);
                 main.post(() -> {
                     if (id != generation || isFinishing()) return;
-                    progress.setVisibility(View.INVISIBLE);
+                    requestRunning = false;
+                    updateLoading();
                     status.setText("⚠ " + DoctolibClient.explain(this, e));
                 });
             }
@@ -377,7 +467,8 @@ public final class SearchActivity extends Activity {
         if (specialty != null) return;
         if (query.length() < 2) {
             ++generation;
-            progress.setVisibility(View.INVISIBLE);
+            requestRunning = false;
+            updateLoading();
             setSuggestions(whatSuggestions, new ArrayList<>());
             whatStatus.setText(R.string.what_status_initial);
             return;
@@ -426,7 +517,8 @@ public final class SearchActivity extends Activity {
         if (location != null) return;
         if (query.length() < 3) {
             ++generation;
-            progress.setVisibility(View.INVISIBLE);
+            requestRunning = false;
+            updateLoading();
             setSuggestions(whereSuggestions, new ArrayList<>());
             whereStatus.setText(R.string.where_status_initial);
             return;
@@ -460,7 +552,10 @@ public final class SearchActivity extends Activity {
         selected.clear();
         notBookable = 0;
         nextPage = 0;
+        lastPage = false;
         chosenMotives.clear();
+        openWeeks.clear();
+        motivePanel.setVisibility(View.GONE);
         updateMotiveButton();
         results.removeAllViews();
         resultsSection.setVisibility(View.VISIBLE);
@@ -478,13 +573,15 @@ public final class SearchActivity extends Activity {
             nextPage = page + 1;
             loaded.addAll(result.results);
             notBookable += result.notBookable;
-            more.setVisibility(result.last ? View.GONE : View.VISIBLE);
+            lastPage = result.last;
             more.setEnabled(true);
-            summary.setText(getString(R.string.results_summary, result.total, loaded.size(),
-                    notBookable > 0 ? getString(R.string.hidden_not_bookable, notBookable) : ""));
+            total = result.total;
             // With types of appointment chosen, the new results are shown once their profiles are read.
-            if (chosenMotives.isEmpty()) showResults();
-            else readProfiles(this::showResults);
+            if (chosenMotives.isEmpty() && motivePanel.getVisibility() != View.VISIBLE) showResults();
+            else readProfiles(() -> {
+                buildChips();
+                showResults();
+            });
         });
     }
 
@@ -494,98 +591,442 @@ public final class SearchActivity extends Activity {
 
     private void showResults() {
         results.removeAllViews();
+        slotAreas.clear();
+        shown.clear();
         Alert alert = alertId == null ? null : store.get(alertId);
-        int shown = 0;
         boolean byMotive = !chosenMotives.isEmpty();
+        int near = 0;
         for (DoctolibApi.Hcp hcp : loaded) {
-            List<DoctolibApi.Motive> motives = motivesFor(hcp);
-            Boolean newPatients = hcp.allowNewPatients;
-            if (byMotive) {
-                if (motives.isEmpty()) continue;
-                newPatients = false;
-                for (DoctolibApi.Motive m : motives) newPatients |= m.newPatients;
-            }
-            if (newPatientsOnly.isChecked() && Boolean.FALSE.equals(newPatients)) continue;
-            shown++;
-            Alert.Practitioner candidate = motives.isEmpty() ? hcp.toPractitioner() : withMotive(hcp, motives.get(0));
-            boolean already = false;
-            if (alert != null) for (Alert.Practitioner p : alert.practitioners) already |= p.sameAs(candidate);
-
-            boolean isSelected = already || selected.contains(hcp);
-            LinearLayout card = Ui.card(this);
-            card.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14));
-            GradientDrawable shape = Ui.rounded(this, 0xFFFFFFFF, 12);
-            if (isSelected) shape.setStroke(Ui.dp(this, 2), Ui.BLUE);
-            card.setBackground(Ui.ripple(this, shape, 12));
-            LinearLayout top = Ui.row(this);
-            top.setGravity(android.view.Gravity.TOP);
-            top.addView(Ui.avatar(this, hcp.name));
-            LinearLayout info = Ui.column(this);
-            TextView name = Ui.title(this, hcp.name);
-            name.setTextColor(Ui.BLUE);
-            info.addView(name);
-            StringBuilder text = new StringBuilder(hcp.speciality);
-            if (!Double.isNaN(hcp.distanceMeters)) {
-                text.append(" · ").append(hcp.distanceMeters < 1000
-                        ? String.format(Locale.getDefault(), "%.0f m", hcp.distanceMeters)
-                        : String.format(Locale.getDefault(), "%.1f km", hcp.distanceMeters / 1000));
-            }
-            text.append('\n').append(hcp.address != null ? hcp.address + ", " : "").append(hcp.city);
-            if (byMotive) {
-                List<String> names = new ArrayList<>();
-                for (DoctolibApi.Motive m : motives) names.add(key(m));
-                text.append('\n').append(getString(R.string.motive, String.join(" / ", names)));
-            } else {
-                text.append('\n').append(getString(R.string.motive, hcp.visitMotiveName));
-            }
-            if (newPatients != null) {
-                text.append('\n').append(getString(newPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
-            }
-            info.addView(Ui.hint(this, text));
-            if (already) info.addView(Ui.slot(this, getString(R.string.already_in_alert_mark)));
-            top.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            CheckBox box = new CheckBox(this);
-            box.setChecked(isSelected);
-            box.setEnabled(!already);
-            box.setClickable(false);
-            top.addView(box);
-            card.addView(top);
-            if (!already) {
-                card.setOnClickListener(v -> {
-                    if (selected.contains(hcp)) selected.remove(hcp);
-                    else selected.add(hcp);
-                    box.setChecked(selected.contains(hcp));
-                    if (selected.contains(hcp)) shape.setStroke(Ui.dp(this, 2), Ui.BLUE);
-                    else shape.setStroke(0, 0);
-                    updateAddButton();
-                });
-            } else {
-                card.setAlpha(0.7f);
-            }
-            card.setOnLongClickListener(v -> {
-                startActivity(Notifier.openInDoctolib(this, hcp.site, hcp.link));
-                return true;
-            });
-            results.addView(card);
+            if (tooFar(hcp)) continue;
+            near++;
+            if (byMotive && motivesFor(hcp).isEmpty()) continue;
+            if (newPatientsOnly.isChecked() && Boolean.FALSE.equals(newPatients(hcp))) continue;
+            shown.add(hcp);
         }
+        if (sortBySlot) {
+            // Earliest slot first; those without one (or not read yet) after, by distance.
+            shown.sort(Comparator.comparing(hcp -> {
+                OffsetDateTime first = earliest(hcp).first;
+                return first == null ? OffsetDateTime.MAX : first;
+            }));
+        }
+        sortButton.setText(getString(sortBySlot ? R.string.sort_soonest : R.string.sort_distance));
+        int selectable = 0;
+        int ticked = 0;
+        for (DoctolibApi.Hcp hcp : shown) {
+            boolean already = isInAlert(alert, hcp);
+            if (!already) {
+                selectable++;
+                if (selected.contains(hcp)) ticked++;
+            }
+            results.addView(card(hcp, already));
+        }
+        selectAll.setEnabled(selectable > 0);
+        selectAll.setChecked(selectable > 0 && ticked == selectable);
         if (byMotive) {
-            TextView offered = Ui.hint(this, getString(R.string.motive_offered, shown, loaded.size()));
+            TextView offered = Ui.hint(this, getString(R.string.motive_offered, shown.size(), near));
             offered.setPadding(Ui.dp(this, 2), 0, 0, Ui.dp(this, 8));
             results.addView(offered, 0);
         }
-        if (shown == 0 && !loaded.isEmpty()) {
+        // Results come closest first: past the limit, the next pages are all too far.
+        boolean pastLimit = !loaded.isEmpty() && tooFar(loaded.get(loaded.size() - 1));
+        more.setVisibility(lastPage || pastLimit ? View.GONE : View.VISIBLE);
+        String hidden = notBookable > 0 ? getString(R.string.hidden_not_bookable, notBookable) : "";
+        if (maxKm == 0) {
+            summary.setText(getString(R.string.results_summary, total, loaded.size(), hidden));
+        } else if (lastPage || pastLimit) {
+            // Every result within the limit is loaded: the count is exact.
+            summary.setText(getString(R.string.results_within, near, maxKm, hidden));
+        } else {
+            summary.setText(getString(R.string.results_within_more, near, maxKm, hidden));
+        }
+        if (shown.isEmpty() && !loaded.isEmpty()) {
             results.addView(Ui.hint(this, getString(R.string.no_result_filter)));
         }
         updateAddButton();
+    }
+
+    private boolean tooFar(DoctolibApi.Hcp hcp) {
+        return maxKm > 0 && !Double.isNaN(hcp.distanceMeters) && hcp.distanceMeters > maxKm * 1000.0;
+    }
+
+    private void showMaxDistance() {
+        maxDistance.setText(getString(R.string.max_distance,
+                maxKm == 0 ? getString(R.string.max_distance_none) : maxKm + " km"));
+    }
+
+    private void chooseMaxDistance() {
+        String[] names = new String[MAX_KM.length];
+        int checked = 0;
+        for (int i = 0; i < MAX_KM.length; i++) {
+            names[i] = MAX_KM[i] == 0 ? getString(R.string.max_distance_none) : MAX_KM[i] + " km";
+            if (MAX_KM[i] == maxKm) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.max_distance_title)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    maxKm = MAX_KM[which];
+                    getSharedPreferences("settings", MODE_PRIVATE).edit().putInt("maxKm", maxKm).apply();
+                    showMaxDistance();
+                    // Ticked practitioners now too far are no longer shown: untick them.
+                    selected.removeIf(this::tooFar);
+                    // A wider limit brings in practitioners whose profiles are not read yet.
+                    if (chosenMotives.isEmpty() && motivePanel.getVisibility() != View.VISIBLE) showResults();
+                    else readProfiles(() -> {
+                        buildChips();
+                        showResults();
+                    });
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** Whether the practitioner accepts new patients for the chosen types (null: unknown). */
+    private Boolean newPatients(DoctolibApi.Hcp hcp) {
+        if (chosenMotives.isEmpty()) return hcp.allowNewPatients;
+        boolean any = false;
+        for (DoctolibApi.Motive m : motivesFor(hcp)) any |= m.newPatients;
+        return any;
+    }
+
+    private boolean isInAlert(Alert alert, DoctolibApi.Hcp hcp) {
+        if (alert == null) return false;
+        Alert.Practitioner candidate = toPractitioner(hcp);
+        for (Alert.Practitioner p : alert.practitioners) if (p.sameAs(candidate)) return true;
+        return false;
+    }
+
+    private View card(DoctolibApi.Hcp hcp, boolean already) {
+        boolean isSelected = already || selected.contains(hcp);
+        LinearLayout card = Ui.card(this);
+        card.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14));
+        GradientDrawable shape = Ui.rounded(this, 0xFFFFFFFF, 12);
+        if (isSelected) shape.setStroke(Ui.dp(this, 2), Ui.BLUE);
+        card.setBackground(Ui.ripple(this, shape, 12));
+        LinearLayout top = Ui.row(this);
+        top.setGravity(Gravity.TOP);
+        top.addView(Ui.avatar(this, hcp.name));
+        LinearLayout info = Ui.column(this);
+        TextView name = Ui.title(this, hcp.name);
+        name.setTextColor(Ui.BLUE);
+        info.addView(name);
+        StringBuilder text = new StringBuilder(hcp.speciality);
+        if (!Double.isNaN(hcp.distanceMeters)) {
+            text.append(" · ").append(hcp.distanceMeters < 1000
+                    ? String.format(Locale.getDefault(), "%.0f m", hcp.distanceMeters)
+                    : String.format(Locale.getDefault(), "%.1f km", hcp.distanceMeters / 1000));
+        }
+        text.append('\n').append(hcp.address != null ? hcp.address + ", " : "").append(hcp.city);
+        // A type can be offered twice under the same name (two agendas): named once.
+        Set<String> names = new LinkedHashSet<>();
+        for (DoctolibApi.Motive m : slotMotives(hcp)) names.add(key(m));
+        text.append('\n').append(getString(R.string.motive, String.join(" / ", names)));
+        Boolean newPatients = newPatients(hcp);
+        if (newPatients != null) {
+            text.append('\n').append(getString(newPatients ? R.string.new_patients_accepted : R.string.existing_patients_only));
+        }
+        info.addView(Ui.hint(this, text));
+        if (already) info.addView(Ui.slot(this, getString(R.string.already_in_alert_mark)));
+        top.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        CheckBox box = new CheckBox(this);
+        box.setChecked(isSelected);
+        box.setEnabled(!already);
+        box.setClickable(false);
+        top.addView(box);
+        card.addView(top);
+
+        LinearLayout slots = Ui.column(this);
+        slots.setPadding(Ui.dp(this, 2), Ui.dp(this, 6), Ui.dp(this, 8), 0);
+        slotAreas.put(hcp, slots);
+        fillSlots(slots, hcp);
+        card.addView(slots);
+
+        if (!already) {
+            card.setOnClickListener(v -> {
+                if (selected.contains(hcp)) selected.remove(hcp);
+                else selected.add(hcp);
+                box.setChecked(selected.contains(hcp));
+                if (selected.contains(hcp)) shape.setStroke(Ui.dp(this, 2), Ui.BLUE);
+                else shape.setStroke(0, 0);
+                syncSelectAll();
+                updateAddButton();
+            });
+        } else {
+            card.setAlpha(0.7f);
+        }
+        card.setOnLongClickListener(v -> {
+            startActivity(Notifier.openInDoctolib(this, hcp.site, hcp.link));
+            return true;
+        });
+        return card;
+    }
+
+    private void selectAllShown(boolean on) {
+        Alert alert = alertId == null ? null : store.get(alertId);
+        for (DoctolibApi.Hcp hcp : shown) {
+            if (isInAlert(alert, hcp)) continue;
+            if (on && !selected.contains(hcp)) selected.add(hcp);
+            if (!on) selected.remove(hcp);
+        }
+        showResults();
+    }
+
+    private void syncSelectAll() {
+        Alert alert = alertId == null ? null : store.get(alertId);
+        int selectable = 0;
+        int ticked = 0;
+        for (DoctolibApi.Hcp hcp : shown) {
+            if (isInAlert(alert, hcp)) continue;
+            selectable++;
+            if (selected.contains(hcp)) ticked++;
+        }
+        selectAll.setChecked(selectable > 0 && ticked == selectable);
     }
 
     private void updateAddButton() {
         addBar.setVisibility(loaded.isEmpty() ? View.GONE : View.VISIBLE);
         add.setEnabled(!selected.isEmpty());
         String count = getResources().getQuantityString(R.plurals.practitioners_count, selected.size(), selected.size());
-        add.setText(selected.isEmpty() ? getString(R.string.results_title)
+        add.setText(selected.isEmpty() ? getString(alertId == null ? R.string.tick_to_alert : R.string.tick_to_add)
                 : getString(alertId == null ? R.string.create_alert_with : R.string.add_to_alert, count));
     }
+
+    // region Slots
+
+    /** The types of appointment whose slots count: the chosen ones offered, else Doctolib's pick. */
+    private List<DoctolibApi.Motive> slotMotives(DoctolibApi.Hcp hcp) {
+        if (!chosenMotives.isEmpty()) return motivesFor(hcp);
+        List<DoctolibApi.Motive> list = new ArrayList<>();
+        if (hcp.visitMotiveId == 0) return list;
+        DoctolibApi.Motive m = new DoctolibApi.Motive(hcp.visitMotiveId,
+                hcp.visitMotiveName == null ? "" : hcp.visitMotiveName, hcp.telehealth);
+        m.agendaIds.addAll(hcp.agendaIds);
+        m.practiceIds.add(hcp.practiceId);
+        list.add(m);
+        return list;
+    }
+
+    private static String weekKey(DoctolibApi.Hcp hcp, DoctolibApi.Motive m, LocalDate day) {
+        return profileKey(hcp) + "#" + m.id + (m.telehealth ? "v" : "") + "@" + day;
+    }
+
+    /** The first slot among the practitioner's types, from this week's reads. */
+    private static final class Earliest {
+        OffsetDateTime first;
+        DoctolibApi.Motive motive;
+        boolean pending;
+        int failed;
+    }
+
+    private Earliest earliest(DoctolibApi.Hcp hcp) {
+        Earliest e = new Earliest();
+        LocalDate today = LocalDate.now();
+        for (DoctolibApi.Motive m : slotMotives(hcp)) {
+            String key = weekKey(hcp, m, today);
+            DoctolibApi.Week week = weeks.get(key);
+            if (week == null) {
+                if (weeksFailed.contains(key)) e.failed++;
+                else e.pending = true;
+                continue;
+            }
+            if (week.first != null && (e.first == null || week.first.isBefore(e.first))) {
+                e.first = week.first;
+                e.motive = m;
+            }
+        }
+        return e;
+    }
+
+    /** Reads a week of slots in the background, unless read or being read. */
+    private void readWeek(DoctolibApi.Hcp hcp, DoctolibApi.Motive m, LocalDate day) {
+        String key = weekKey(hcp, m, day);
+        if (weeks.containsKey(key) || weeksFailed.contains(key) || !weeksLoading.add(key)) return;
+        updateLoading();
+        OffsetDateTime from = day.equals(LocalDate.now()) ? OffsetDateTime.now()
+                : day.atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
+        slotPool.execute(() -> {
+            try {
+                if (!isFinishing()) {
+                    weeks.put(key, DoctolibApi.week(client(), m.id, m.agendaIds, m.practiceIds, m.telehealth, from));
+                }
+            } catch (Exception e) {
+                Log.w("DoctolibAlerts", "Slots of " + hcp.name + " failed: " + e.getMessage());
+                weeksFailed.add(key);
+            } finally {
+                weeksLoading.remove(key);
+                main.post(this::slotsChanged);
+            }
+        });
+    }
+
+    /** The bar under the search fields while anything loads, and what loads under the summary. */
+    private void updateLoading() {
+        int slots = weeksLoading.size();
+        boolean busy = requestRunning || readingProfiles || slots > 0;
+        progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+        if (loading == null) return;
+        if (readingProfiles) loading.setText(R.string.loading_profiles);
+        else if (slots > 0) loading.setText(getString(R.string.loading_slots, slots));
+        loading.setVisibility(readingProfiles || slots > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private synchronized DoctolibClient client() {
+        if (client == null) client = new DoctolibClient(this, site);
+        return client;
+    }
+
+    /** New slots came in: the slot areas are filled again (all cards when sorted by slot), once for a burst. */
+    private void slotsChanged() {
+        if (isFinishing()) return;
+        updateLoading();
+        if (slotsRefreshPending) return;
+        slotsRefreshPending = true;
+        main.postDelayed(() -> {
+            slotsRefreshPending = false;
+            if (isFinishing()) return;
+            if (sortBySlot) {
+                showResults();
+                return;
+            }
+            for (Map.Entry<DoctolibApi.Hcp, LinearLayout> e : slotAreas.entrySet()) fillSlots(e.getValue(), e.getKey());
+        }, 250);
+    }
+
+    private static DateTimeFormatter slotFormat() {
+        return DateTimeFormatter.ofPattern("EEE d MMM HH:mm", Locale.getDefault());
+    }
+
+    /** The next slot of the card, and its week when open. */
+    private void fillSlots(LinearLayout area, DoctolibApi.Hcp hcp) {
+        area.removeAllViews();
+        List<DoctolibApi.Motive> motives = slotMotives(hcp);
+        if (motives.isEmpty()) return;
+        LocalDate today = LocalDate.now();
+        for (DoctolibApi.Motive m : motives) readWeek(hcp, m, today);
+        Earliest e = earliest(hcp);
+        if (e.first == null) {
+            int text = e.pending ? R.string.slots_loading
+                    : e.failed > 0 ? R.string.slots_failed : R.string.slots_none;
+            area.addView(Ui.hint(this, getString(text)));
+            return;
+        }
+        LinearLayout row = Ui.row(this);
+        String next = getString(R.string.next_slot, e.first.format(slotFormat()));
+        Set<String> names = new LinkedHashSet<>();
+        for (DoctolibApi.Motive m : motives) names.add(key(m));
+        if (names.size() > 1) next += "\n" + key(e.motive);
+        TextView label = Ui.slot(this, next);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        labelParams.topMargin = 0;
+        row.addView(label, labelParams);
+        LocalDate open = openWeeks.get(hcp);
+        row.addView(Ui.small(this, getString(open == null ? R.string.week_show : R.string.week_hide), v -> {
+            if (openWeeks.containsKey(hcp)) {
+                openWeeks.remove(hcp);
+            } else {
+                // The week of the first slot: this one, or a later one when this one is empty.
+                LocalDate firstDay = e.first.atZoneSameInstant(ZoneId.systemDefault()).toLocalDate();
+                openWeeks.put(hcp, firstDay.isBefore(today.plusDays(7)) ? today : firstDay);
+            }
+            fillSlots(area, hcp);
+        }));
+        area.addView(row);
+        if (names.size() > 1) {
+            // The other types' first slots, for the record.
+            for (DoctolibApi.Motive m : motives) {
+                if (key(m).equals(key(e.motive))) continue;
+                DoctolibApi.Week w = weeks.get(weekKey(hcp, m, today));
+                String when = w == null ? "…" : w.first == null ? getString(R.string.slots_none)
+                        : w.first.format(slotFormat());
+                area.addView(Ui.hint(this, key(m) + " : " + when));
+            }
+        }
+        if (open != null) area.addView(weekView(hcp, e.motive, open, area));
+    }
+
+    /** Seven days from {@code day}, with their times; arrows move by a week. */
+    private View weekView(DoctolibApi.Hcp hcp, DoctolibApi.Motive m, LocalDate day, LinearLayout area) {
+        LinearLayout box = Ui.column(this);
+        box.setPadding(0, Ui.dp(this, 8), 0, 0);
+        LocalDate today = LocalDate.now();
+        DoctolibApi.Week week = weeks.get(weekKey(hcp, m, day));
+        if (week == null) {
+            readWeek(hcp, m, day);
+            box.addView(Ui.hint(this, getString(weeksFailed.contains(weekKey(hcp, m, day))
+                    ? R.string.slots_failed : R.string.slots_loading)));
+        } else {
+            LinearLayout columns = Ui.row(this);
+            columns.setGravity(Gravity.TOP);
+            DateTimeFormatter dayName = DateTimeFormatter.ofPattern("EEE", Locale.getDefault());
+            DateTimeFormatter dayDate = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault());
+            DateTimeFormatter time = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault());
+            for (int i = 0; i < 7; i++) {
+                LocalDate d = day.plusDays(i);
+                LinearLayout column = Ui.column(this);
+                column.setGravity(Gravity.CENTER_HORIZONTAL);
+                TextView head = Ui.hint(this, d.format(dayName) + "\n" + d.format(dayDate));
+                head.setGravity(Gravity.CENTER);
+                head.setTextSize(11);
+                column.addView(head);
+                List<OffsetDateTime> times = new ArrayList<>();
+                for (OffsetDateTime t : week.slots) {
+                    if (t.atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().equals(d)) times.add(t);
+                }
+                int max = 5;
+                for (int j = 0; j < Math.min(times.size(), max); j++) {
+                    TextView t = Ui.text(this, times.get(j).atZoneSameInstant(ZoneId.systemDefault()).format(time));
+                    t.setTextSize(12);
+                    t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                    t.setTextColor(Ui.TEXT);
+                    t.setGravity(Gravity.CENTER);
+                    t.setBackground(Ui.ripple(this, Ui.rounded(this, Ui.SLOT, 4), 4));
+                    t.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
+                    t.setOnClickListener(v -> startActivity(Notifier.openInDoctolib(this, hcp.site, hcp.link)));
+                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT);
+                    p.topMargin = Ui.dp(this, 4);
+                    column.addView(t, p);
+                }
+                if (times.size() > max) {
+                    TextView more = Ui.hint(this, "+" + (times.size() - max));
+                    more.setGravity(Gravity.CENTER);
+                    column.addView(more);
+                }
+                if (times.isEmpty()) {
+                    TextView none = Ui.hint(this, "—");
+                    none.setGravity(Gravity.CENTER);
+                    column.addView(none);
+                }
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+                cp.leftMargin = Ui.dp(this, 2);
+                cp.rightMargin = Ui.dp(this, 2);
+                columns.addView(column, cp);
+            }
+            box.addView(columns);
+        }
+        LinearLayout nav = Ui.row(this);
+        Button previous = Ui.small(this, getString(R.string.week_previous), v -> {
+            LocalDate back = day.minusDays(7);
+            openWeeks.put(hcp, back.isBefore(today) ? today : back);
+            fillSlots(area, hcp);
+        });
+        previous.setEnabled(day.isAfter(today));
+        if (!previous.isEnabled()) previous.setAlpha(0.4f);
+        nav.addView(previous);
+        nav.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        nav.addView(Ui.small(this, getString(R.string.week_next), v -> {
+            openWeeks.put(hcp, day.plusDays(7));
+            fillSlots(area, hcp);
+        }));
+        box.addView(nav);
+        TextView hint = Ui.hint(this, getString(R.string.week_book_hint));
+        hint.setTextSize(12);
+        box.addView(hint);
+        return box;
+    }
+
+    // endregion
 
     // region Types of appointment
 
@@ -608,7 +1049,8 @@ public final class SearchActivity extends Activity {
         if (chosenMotives.isEmpty()) value = getString(R.string.motive_type_any);
         else if (chosenMotives.size() == 1) value = chosenMotives.iterator().next();
         else value = getString(R.string.motive_types_count, chosenMotives.size());
-        motiveButton.setText(getString(R.string.motive_type, value) + " ▾");
+        boolean open = motivePanel != null && motivePanel.getVisibility() == View.VISIBLE;
+        motiveButton.setText(getString(R.string.motive_type, value) + (open ? " ▴" : " ▾"));
     }
 
     /**
@@ -619,12 +1061,13 @@ public final class SearchActivity extends Activity {
         afterProfiles.add(done);
         if (readingProfiles) return;
         List<DoctolibApi.Hcp> missing = new ArrayList<>();
-        for (DoctolibApi.Hcp hcp : loaded) if (!profiles.containsKey(profileKey(hcp))) missing.add(hcp);
+        for (DoctolibApi.Hcp hcp : loaded) if (!tooFar(hcp) && !profiles.containsKey(profileKey(hcp))) missing.add(hcp);
         if (missing.isEmpty()) {
             profilesRead();
             return;
         }
         readingProfiles = true;
+        updateLoading();
         motiveButton.setEnabled(false);
         more.setEnabled(false);
         showProfileProgress(0, missing.size());
@@ -634,8 +1077,7 @@ public final class SearchActivity extends Activity {
             AtomicInteger count = new AtomicInteger();
             ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_PROFILES);
             try {
-                if (client == null) client = new DoctolibClient(this, site);
-                DoctolibClient c = client;
+                DoctolibClient c = client();
                 for (DoctolibApi.Hcp hcp : missing) {
                     pool.execute(() -> {
                         List<DoctolibApi.Motive> motives = new ArrayList<>();
@@ -665,6 +1107,7 @@ public final class SearchActivity extends Activity {
             main.post(() -> {
                 if (isFinishing()) return;
                 readingProfiles = false;
+                updateLoading();
                 motiveFill.setLevel(0);
                 motiveButton.setEnabled(true);
                 more.setEnabled(true);
@@ -695,10 +1138,26 @@ public final class SearchActivity extends Activity {
         motiveFill.setLevel(total == 0 ? 0 : 10000 * done / total);
     }
 
-    /** All the types of appointment of the loaded results, most offered first, to tick. */
-    private void chooseMotives() {
+    /** Opens the chips of the types of appointment (reading the profiles first), or closes them. */
+    private void toggleMotivePanel() {
+        if (motivePanel.getVisibility() == View.VISIBLE) {
+            motivePanel.setVisibility(View.GONE);
+            updateMotiveButton();
+            return;
+        }
+        readProfiles(() -> {
+            motivePanel.setVisibility(View.VISIBLE);
+            buildChips();
+            updateMotiveButton();
+        });
+    }
+
+    /** The types of appointment of the loaded results, most offered first, as chips to tick. */
+    private void buildChips() {
+        motiveChips.removeAllViews();
         Map<String, Integer> offeredBy = new HashMap<>();
         for (DoctolibApi.Hcp hcp : loaded) {
+            if (tooFar(hcp)) continue;
             List<DoctolibApi.Motive> motives = profiles.get(profileKey(hcp));
             if (motives == null) continue;
             Set<String> names = new HashSet<>();
@@ -706,7 +1165,7 @@ public final class SearchActivity extends Activity {
             for (String n : names) offeredBy.merge(n, 1, Integer::sum);
         }
         if (offeredBy.isEmpty()) {
-            Ui.toast(this, getString(R.string.no_motive_found));
+            motiveChips.addView(Ui.hint(this, getString(R.string.no_motive_found)));
             return;
         }
         List<String> names = new ArrayList<>(offeredBy.keySet());
@@ -714,51 +1173,44 @@ public final class SearchActivity extends Activity {
             int byCount = offeredBy.get(b) - offeredBy.get(a);
             return byCount != 0 ? byCount : a.compareToIgnoreCase(b);
         });
-        Set<String> ticked = new LinkedHashSet<>(chosenMotives);
-
-        LinearLayout layout = Ui.dialogLayout(this);
-        layout.addView(Ui.hint(this, getString(R.string.motive_list_hint, loaded.size())));
-        EditText filter = Ui.field(this, layout, getString(R.string.motive_list_filter), null, InputType.TYPE_CLASS_TEXT);
-        List<CheckBox> boxes = new ArrayList<>();
+        String query = motiveFilter.getText().toString().trim();
+        int count = 0;
+        int hidden = 0;
         for (String name : names) {
-            CheckBox box = new CheckBox(this);
-            box.setText(name + " (" + offeredBy.get(name) + ")");
-            box.setTextColor(Ui.TEXT);
-            box.setTag(name);
-            box.setChecked(ticked.contains(name));
-            box.setOnCheckedChangeListener((b, on) -> {
-                if (on) ticked.add(name);
-                else ticked.remove(name);
-            });
-            boxes.add(box);
-            layout.addView(box);
+            boolean on = chosenMotives.contains(name);
+            if (!on && !DoctolibApi.matches(name, query)) continue;
+            if (!on && query.isEmpty() && !allMotivesShown && count >= CHIPS_SHOWN) {
+                hidden++;
+                continue;
+            }
+            count++;
+            motiveChips.addView(chip(name + " · " + offeredBy.get(name), on, v -> {
+                Set<String> next = new LinkedHashSet<>(chosenMotives);
+                if (!next.remove(name)) next.add(name);
+                applyMotives(next);
+            }));
         }
-        filter.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence t, int start, int count, int after) {
-            }
+        if (hidden > 0) {
+            motiveChips.addView(chip(getString(R.string.motive_show_all, hidden), false, v -> {
+                allMotivesShown = true;
+                buildChips();
+            }));
+        }
+        if (!chosenMotives.isEmpty()) {
+            motiveChips.addView(chip(getString(R.string.clear_all), false, v -> applyMotives(new HashSet<>())));
+        }
+    }
 
-            @Override
-            public void onTextChanged(CharSequence t, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable t) {
-                String query = t.toString().trim();
-                for (CheckBox box : boxes) {
-                    box.setVisibility(DoctolibApi.matches((String) box.getTag(), query) ? View.VISIBLE : View.GONE);
-                }
-            }
-        });
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(layout);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.motive_list_title)
-                .setView(scroll)
-                .setPositiveButton(R.string.apply, (d, w) -> applyMotives(ticked))
-                .setNeutralButton(R.string.clear_all, (d, w) -> applyMotives(new HashSet<>()))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+    private TextView chip(String text, boolean on, View.OnClickListener click) {
+        TextView chip = Ui.text(this, (on ? "✓ " : "") + text);
+        chip.setTextSize(13);
+        chip.setTextColor(on ? 0xFFFFFFFF : Ui.TEXT);
+        GradientDrawable shape = Ui.rounded(this, on ? Ui.BLUE : 0xFFFFFFFF, 16);
+        if (!on) shape.setStroke(Ui.dp(this, 1), Ui.BORDER);
+        chip.setBackground(Ui.ripple(this, shape, 16));
+        chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+        chip.setOnClickListener(click);
+        return chip;
     }
 
     private void applyMotives(Set<String> motives) {
@@ -767,6 +1219,7 @@ public final class SearchActivity extends Activity {
         // Selected practitioners who do not offer them are no longer shown: unselect them.
         if (!chosenMotives.isEmpty()) selected.removeIf(hcp -> motivesFor(hcp).isEmpty());
         updateMotiveButton();
+        buildChips();
         showResults();
     }
 
@@ -779,33 +1232,17 @@ public final class SearchActivity extends Activity {
         resolve(new ArrayList<>(selected), 0, new ArrayList<>(), name);
     }
 
-    /** Each practitioner with the chosen type of appointment, asking when they offer several; then saves. */
-    private void resolve(List<DoctolibApi.Hcp> list, int i, List<Alert.Practitioner> found, String name) {
-        if (isFinishing()) return;
-        if (i == list.size()) {
-            if (!found.isEmpty()) save(found, name);
-            return;
-        }
-        DoctolibApi.Hcp hcp = list.get(i);
-        Runnable next = () -> resolve(list, i + 1, found, name);
-        List<DoctolibApi.Motive> motives = motivesFor(hcp);
-        if (motives.isEmpty()) {
-            found.add(hcp.toPractitioner());
-            next.run();
-        } else if (motives.size() == 1) {
-            found.add(withMotive(hcp, motives.get(0)));
-            next.run();
-        } else {
-            Ui.pickMotive(this, getString(R.string.motive_title, hcp.name), motives, 0, motive -> {
-                found.add(withMotive(hcp, motive));
-                next.run();
-            }, next);
-        }
+    /** Each practitioner with the chosen types of appointment they offer (all of them), then saves. */
+    private void resolve(List<DoctolibApi.Hcp> list, int unused, List<Alert.Practitioner> found, String name) {
+        for (DoctolibApi.Hcp hcp : list) found.add(toPractitioner(hcp));
+        if (!found.isEmpty()) save(found, name);
     }
 
-    private static Alert.Practitioner withMotive(DoctolibApi.Hcp hcp, DoctolibApi.Motive motive) {
+    /** The practitioner as watched: every chosen type they offer, else Doctolib's pick. */
+    private Alert.Practitioner toPractitioner(DoctolibApi.Hcp hcp) {
+        List<DoctolibApi.Motive> motives = motivesFor(hcp);
         Alert.Practitioner p = hcp.toPractitioner();
-        Ui.setMotive(p, motive);
+        if (!motives.isEmpty()) Ui.setMotives(p, motives);
         return p;
     }
 

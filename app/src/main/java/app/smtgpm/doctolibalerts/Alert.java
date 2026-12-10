@@ -42,7 +42,35 @@ final class Alert {
     /** What was last notified, so the same slots are not notified again. */
     String lastNotified;
 
-    /** A practitioner and the visit motive whose slots are watched. */
+    /** A visit motive (type of appointment) of a practitioner, with where it can be booked. */
+    static final class Motive {
+        long id;
+        String name;
+        List<Long> agendaIds = new ArrayList<>();
+        List<Long> practiceIds = new ArrayList<>();
+        boolean telehealth;
+
+        JSONObject toJson() throws JSONException {
+            return new JSONObject().put("id", id).put("name", name)
+                    .put("agendaIds", new JSONArray(agendaIds)).put("practiceIds", new JSONArray(practiceIds))
+                    .put("telehealth", telehealth);
+        }
+
+        static Motive fromJson(JSONObject o) {
+            Motive m = new Motive();
+            m.id = o.optLong("id");
+            m.name = string(o, "name");
+            m.agendaIds = longs(o.optJSONArray("agendaIds"));
+            m.practiceIds = longs(o.optJSONArray("practiceIds"));
+            m.telehealth = o.optBoolean("telehealth");
+            return m;
+        }
+    }
+
+    /**
+     * A practitioner and the visit motives whose slots are watched: the first in the fields
+     * below (as stored by older versions), the others in {@link #otherMotives}.
+     */
     static final class Practitioner {
         String id = UUID.randomUUID().toString();
         /** Country code of its Doctolib site, see {@link Country}. */
@@ -56,6 +84,8 @@ final class Alert {
         List<Long> agendaIds = new ArrayList<>();
         List<Long> practiceIds = new ArrayList<>();
         boolean telehealth;
+        /** More motives watched besides the first; the earliest slot of all counts. */
+        List<Motive> otherMotives = new ArrayList<>();
 
         long lastCheck;
         /** First free slot found in the alert's period, or null. */
@@ -66,7 +96,8 @@ final class Alert {
             return new JSONObject().put("id", id).put("site", site).put("name", name).put("detail", detail).put("link", link)
                     .put("visitMotiveId", visitMotiveId).put("visitMotiveName", visitMotiveName)
                     .put("agendaIds", new JSONArray(agendaIds)).put("practiceIds", new JSONArray(practiceIds))
-                    .put("telehealth", telehealth).put("lastCheck", lastCheck)
+                    .put("telehealth", telehealth).put("otherMotives", others())
+                    .put("lastCheck", lastCheck)
                     .put("lastSlot", lastSlot).put("lastError", lastError);
         }
 
@@ -82,10 +113,35 @@ final class Alert {
             p.agendaIds = longs(o.optJSONArray("agendaIds"));
             p.practiceIds = longs(o.optJSONArray("practiceIds"));
             p.telehealth = o.optBoolean("telehealth");
+            JSONArray others = o.optJSONArray("otherMotives");
+            for (int i = 0; others != null && i < others.length(); i++) {
+                JSONObject m = others.optJSONObject(i);
+                if (m != null) p.otherMotives.add(Motive.fromJson(m));
+            }
             p.lastCheck = o.optLong("lastCheck");
             p.lastSlot = string(o, "lastSlot");
             p.lastError = string(o, "lastError");
             return p;
+        }
+
+        private JSONArray others() throws JSONException {
+            JSONArray array = new JSONArray();
+            for (Motive m : otherMotives) array.put(m.toJson());
+            return array;
+        }
+
+        /** Every motive watched, the first one first. */
+        List<Motive> motives() {
+            List<Motive> list = new ArrayList<>();
+            Motive first = new Motive();
+            first.id = visitMotiveId;
+            first.name = visitMotiveName;
+            first.agendaIds = agendaIds;
+            first.practiceIds = practiceIds;
+            first.telehealth = telehealth;
+            list.add(first);
+            list.addAll(otherMotives);
+            return list;
         }
 
         /** Same profile and visit motive. */

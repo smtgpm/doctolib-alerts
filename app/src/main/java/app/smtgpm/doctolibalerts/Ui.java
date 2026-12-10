@@ -4,6 +4,7 @@ import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -382,9 +383,33 @@ final class Ui {
         p.agendaIds = new ArrayList<>(motive.agendaIds);
         p.practiceIds = new ArrayList<>(motive.practiceIds);
         p.telehealth = motive.telehealth;
+        p.otherMotives = new ArrayList<>();
         p.lastCheck = 0;
         p.lastSlot = null;
         p.lastError = null;
+    }
+
+    /** Watches several visit motives of the practitioner, the first in the main fields. */
+    static void setMotives(Alert.Practitioner p, List<DoctolibApi.Motive> motives) {
+        setMotive(p, motives.get(0));
+        for (int i = 1; i < motives.size(); i++) {
+            DoctolibApi.Motive m = motives.get(i);
+            Alert.Motive other = new Alert.Motive();
+            other.id = m.id;
+            other.name = m.name;
+            other.agendaIds = new ArrayList<>(m.agendaIds);
+            other.practiceIds = new ArrayList<>(m.practiceIds);
+            other.telehealth = m.telehealth;
+            p.otherMotives.add(other);
+        }
+    }
+
+    /** The names of the motives watched, "(video)" added for video visits. */
+    static String motiveNames(Context c, Alert.Practitioner p) {
+        // A type can be offered twice under the same name (two agendas): named once.
+        java.util.Set<String> names = new java.util.LinkedHashSet<>();
+        for (Alert.Motive m : p.motives()) names.add(m.telehealth ? c.getString(R.string.motive_video, m.name) : m.name);
+        return String.join(" / ", names);
     }
 
     /**

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Avvisi Doctolib</string>
+    <string name="app_name">Doctolib assistant</string>
 
     <string name="cancel">Annulla</string>
     <string name="ok">OK</string>
@@ -12,8 +12,8 @@
     <string name="delete">Elimina</string>
     <string name="next">Avanti</string>
     <string name="save">Salva</string>
-    <string name="new_alert">+ Nuovo avviso</string>
-    <string name="new_alert_title">Nuovo avviso</string>
+    <string name="new_alert">🔍 Cerca un appuntamento</string>
+    <string name="new_alert_title">Cerca un appuntamento</string>
     <string name="already_in_alert">Già in questo avviso</string>
     <string name="search_hint">🔍  Specialità, professionista…</string>
     <string name="motive">Motivo: %1$s</string>
@@ -28,7 +28,7 @@
         <item quantity="other">%d professionisti</item>
     </plurals>
 
-    <string name="headline">Ricevi un avviso appena si libera un appuntamento</string>
+    <string name="headline">Trova un orario ora, o fatti avvisare appena se ne libera uno</string>
     <string name="my_alerts">I miei avvisi</string>
     <string name="check_all">Verifica tutti</string>
     <string name="check_requested">Verifica richiesta…</string>
@@ -37,8 +37,8 @@
     <string name="settings_hint">Android può ritardare le verifiche quando il telefono è in standby. Le ricerche passano dall\'app Doctolib.</string>
     <string name="no_alerts">Nessun avviso</string>
     <string name="no_alerts_hint">Un avviso raggruppa dei professionisti e un periodo: ricevi una notifica appena uno di loro ha un appuntamento libero in quel periodo. Puoi anche usare \"Condividi\" su un profilo in Doctolib.</string>
-    <string name="problem_not_installed">Doctolib non è installato. Installa la versione modificata con \"Availability service\".</string>
-    <string name="problem_not_patched">Il Doctolib installato non è modificato con \"Availability service\": modificalo di nuovo.</string>
+    <string name="problem_not_installed">Doctolib non è installato. Installa la versione modificata con \"Allow Doctolib assistant\".</string>
+    <string name="problem_not_patched">Il Doctolib installato non è modificato con \"Allow Doctolib assistant\": modificalo di nuovo.</string>
     <string name="problem_doctolib_battery">Doctolib esegue le ricerche: in standby, Android gli toglie la rete. Tocca il testo \"Consenti utilizzo in background\" (non l\'interruttore), poi scegli \"Senza restrizioni\".</string>
     <string name="problem_notifications">Le notifiche sono disattivate: non riceverai avvisi.</string>
     <string name="problem_battery">L\'ottimizzazione della batteria può diradare le verifiche.</string>
@@ -68,7 +68,7 @@
     </plurals>
     <string name="search_practitioners">+ Cerca professionisti</string>
     <string name="add_by_link">+ Aggiungi con un link Doctolib</string>
-    <string name="share_tip">Suggerimento: in Doctolib, \"Condividi\" sul profilo di un professionista e poi \"Avvisi Doctolib\" lo aggiunge.</string>
+    <string name="share_tip">Suggerimento: in Doctolib, \"Condividi\" sul profilo di un professionista e poi \"Doctolib assistant\" lo aggiunge.</string>
     <string name="delete_alert">Elimina l\'avviso</string>
     <string name="delete_alert_confirm">Eliminare l\'avviso \"%1$s\"?</string>
     <string name="first_slot_outside">Primo appuntamento fuori periodo: %1$s</string>
@@ -82,7 +82,7 @@
     <string name="where_hint">📍  Dove? Indirizzo, città, CAP</string>
     <string name="what_status_initial">Digita almeno 2 lettere, poi scegli un suggerimento di Doctolib.</string>
     <string name="where_status_initial">Scegli un indirizzo proposto da Doctolib.</string>
-    <string name="results_title">Seleziona i professionisti da monitorare</string>
+    <string name="results_title">Risultati</string>
     <string name="new_patients_only">Solo quelli che accettano nuovi pazienti</string>
     <string name="more_results">Mostra altri 20 risultati</string>
     <string name="searching_suggestions">Ricerca di suggerimenti…</string>
@@ -161,7 +161,7 @@
     </plurals>
     <string name="view_alert">Vedi l\'avviso</string>
 
-    <string name="error_not_installed">Doctolib non è installato, o non è modificato con \"Availability service\".</string>
+    <string name="error_not_installed">Doctolib non è installato, o non è modificato con \"Allow Doctolib assistant\".</string>
     <string name="error_refused">Doctolib rifiuta questa app: il suo certificato non è nell\'opzione della patch.</string>
     <string name="error_old_patch">Il Doctolib installato è stato modificato con una versione vecchia delle patch: modificalo di nuovo.</string>
     <string name="error_no_answer">Doctolib non risponde. Controlla la connessione e riprova.</string>
@@ -194,4 +194,29 @@
     <string name="no_motive_found">Nessuno di questi professionisti offre un tipo di appuntamento prenotabile online.</string>
     <string name="apply">Applica</string>
     <string name="clear_all">Cancella tutto</string>
+    <string name="motive_chips_hint">Tocca uno o più tipi: ogni professionista mostra il primo orario tra quelli che offre.</string>
+    <string name="select_all">Seleziona tutti</string>
+    <string name="sort_distance">Ordine: distanza ▾</string>
+    <string name="sort_soonest">Ordine: il prima possibile ▾</string>
+    <string name="tick_to_alert">Seleziona dei professionisti per creare un avviso</string>
+    <string name="tick_to_add">Seleziona dei professionisti per aggiungerli</string>
+    <string name="slots_loading">Ricerca degli orari…</string>
+    <string name="slots_failed">⚠ Orari non letti</string>
+    <string name="slots_none">Nessun orario online</string>
+    <string name="next_slot">Prossimo: %1$s</string>
+    <string name="week_show">Settimana ▾</string>
+    <string name="week_hide">Settimana ▴</string>
+    <string name="week_previous">‹ Precedente</string>
+    <string name="week_next">Successiva ›</string>
+    <string name="week_book_hint">Tocca un orario per prenotarlo in Doctolib.</string>
+    <string name="motive_show_all">+ altri %1$d</string>
+    <string name="max_distance">Distanza max: %1$s ▾</string>
+    <string name="max_distance_none">nessun limite</string>
+    <string name="max_distance_title">Distanza massima dall\'indirizzo</string>
+    <string name="results_within">%1$d risultati entro %2$d km, dal più vicino%3$s. Pressione lunga: apri il profilo in Doctolib.</string>
+    <string name="results_within_more">%1$d risultati entro %2$d km per ora, dal più vicino%3$s; “Mostra altri 20 risultati” carica i successivi. Pressione lunga: apri il profilo in Doctolib.</string>
+    <string name="loading_profiles">Lettura dei profili dei professionisti…</string>
+    <string name="loading_slots">Caricamento degli orari… (%1$d rimanenti)</string>
+    <string name="checking_progress">Verifica… %1$d di %2$d professionisti</string>
+    <string name="check_waiting">In attesa · %1$s</string>
 </resources>
