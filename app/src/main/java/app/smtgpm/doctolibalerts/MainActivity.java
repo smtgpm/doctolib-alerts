@@ -47,6 +47,10 @@ public final class MainActivity extends Activity {
     private LinearLayout setup;
     private LinearLayout list;
     private TextView checking;
+    /** Alerts ticked by a long press, to delete them together. */
+    private final java.util.Set<String> selection = new java.util.LinkedHashSet<>();
+    private LinearLayout selectionBar;
+    private TextView selectionCount;
     private ScrollView scroll;
     private Button interval;
 
@@ -148,6 +152,21 @@ public final class MainActivity extends Activity {
             checking.setVisibility(View.VISIBLE);
         }));
         body.addView(header);
+        selectionBar = Ui.row(this);
+        selectionBar.setBackground(Ui.rounded(this, 0xFFE3F0FB, 8));
+        selectionBar.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+        selectionCount = Ui.text(this, "");
+        selectionBar.addView(selectionCount, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        selectionBar.addView(Ui.small(this, getString(R.string.cancel), v -> {
+            selection.clear();
+            refresh();
+        }));
+        selectionBar.addView(Ui.danger(this, getString(R.string.delete), v -> confirmDelete(new java.util.ArrayList<>(selection))));
+        selectionBar.setVisibility(View.GONE);
+        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        barParams.bottomMargin = Ui.dp(this, 8);
+        body.addView(selectionBar, barParams);
         checking = Ui.hint(this, "");
         body.addView(checking);
 
@@ -191,6 +210,12 @@ public final class MainActivity extends Activity {
         int scrollY = scroll.getScrollY();
         list.removeAllViews();
         List<Alert> alerts = store.load();
+        // Forget alerts deleted meanwhile (from their own screen).
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (Alert a : alerts) ids.add(a.id);
+        selection.retainAll(ids);
+        selectionBar.setVisibility(selection.isEmpty() ? View.GONE : View.VISIBLE);
+        selectionCount.setText(getResources().getQuantityString(R.plurals.alerts_selected, selection.size(), selection.size()));
         if (alerts.isEmpty()) {
             LinearLayout empty = Ui.card(this);
             empty.addView(Ui.title(this, getString(R.string.no_alerts)));
@@ -397,9 +422,20 @@ public final class MainActivity extends Activity {
 
     private View row(Alert alert) {
         LinearLayout card = Ui.card(this);
-        card.setBackground(Ui.ripple(this, Ui.rounded(this, 0xFFFFFFFF, 12), 12));
+        boolean selected = selection.contains(alert.id);
+        android.graphics.drawable.GradientDrawable shape = Ui.rounded(this, selected ? 0xFFE3F0FB : 0xFFFFFFFF, 12);
+        if (selected) shape.setStroke(Ui.dp(this, 2), Ui.BLUE);
+        card.setBackground(Ui.ripple(this, shape, 12));
         card.setClickable(true);
-        card.setOnClickListener(v -> open(alert.id));
+        // A long press ticks the alert; while some are ticked, a tap ticks or unticks.
+        card.setOnClickListener(v -> {
+            if (selection.isEmpty()) open(alert.id);
+            else toggleSelected(alert.id);
+        });
+        card.setOnLongClickListener(v -> {
+            toggleSelected(alert.id);
+            return true;
+        });
 
         LinearLayout top = Ui.row(this);
         top.addView(Ui.title(this, alert.name), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -422,9 +458,11 @@ public final class MainActivity extends Activity {
         Alert.Practitioner firstBy = null;
         if (alert.enabled && !alert.isExpired()) {
             OffsetDateTime end = alert.end();
+            OffsetDateTime now = OffsetDateTime.now();
             for (Alert.Practitioner p : alert.practitioners) {
                 OffsetDateTime slot = AlertActivity.slot(p);
-                if (p.lastError == null && slot != null && slot.isBefore(end) && (first == null || slot.isBefore(first))) {
+                // A slot already past (no check since) is not offered any more.
+                if (p.lastError == null && slot != null && slot.isAfter(now) && slot.isBefore(end) && (first == null || slot.isBefore(first))) {
                     first = slot;
                     firstBy = p;
                 }
@@ -464,9 +502,50 @@ public final class MainActivity extends Activity {
         TextView details = Ui.hint(this, status);
         if (CheckJobService.running && alert.id.equals(CheckJobService.currentAlert)) details.setTextColor(Ui.BLUE);
         details.setPadding(0, Ui.dp(this, 6), 0, 0);
-        card.addView(details);
+        LinearLayout bottom = Ui.row(this);
+        bottom.addView(details, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        java.util.List<String> one = new java.util.ArrayList<>();
+        one.add(alert.id);
+        bottom.addView(Ui.danger(this, getString(R.string.delete), v -> confirmDelete(one)));
+        card.addView(bottom);
         if (!alert.enabled || alert.isExpired()) card.setAlpha(0.6f);
         return card;
+    }
+
+    private void toggleSelected(String id) {
+        if (!selection.remove(id)) selection.add(id);
+        refresh();
+    }
+
+    private void confirmDelete(java.util.List<String> ids) {
+        if (ids.isEmpty()) return;
+        String message;
+        if (ids.size() == 1) {
+            Alert alert = store.get(ids.get(0));
+            if (alert == null) return;
+            message = getString(R.string.delete_alert_confirm, alert.name);
+        } else {
+            message = getResources().getQuantityString(R.plurals.delete_alerts_confirm, ids.size(), ids.size());
+        }
+        new AlertDialog.Builder(this)
+                .setMessage(message)
+                .setPositiveButton(R.string.delete, (d, w) -> {
+                    for (String id : ids) store.remove(id);
+                    selection.removeAll(ids);
+                    refresh();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!selection.isEmpty()) {
+            selection.clear();
+            refresh();
+            return;
+        }
+        super.onBackPressed();
     }
 
     private void open(String alertId) {

@@ -220,4 +220,12 @@
     <string name="sector_2_optam">Sector 2 OPTAM: beperkte meerprijs</string>
     <string name="sector_none">Niet geconventioneerd: vrije tarieven, weinig vergoed</string>
     <string name="sector_centre">Gezondheidscentrum: tarieven van de Sécurité sociale</string>
+    <plurals name="alerts_selected">
+        <item quantity="one">%d melding geselecteerd</item>
+        <item quantity="other">%d meldingen geselecteerd</item>
+    </plurals>
+    <plurals name="delete_alerts_confirm">
+        <item quantity="one">%d melding verwijderen?</item>
+        <item quantity="other">Deze %d meldingen verwijderen?</item>
+    </plurals>
 </resources>

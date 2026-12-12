@@ -227,4 +227,12 @@
     <string name="sector_2_optam">Settore 2 OPTAM: supplementi moderati</string>
     <string name="sector_none">Non convenzionato: tariffe libere, poco rimborsate</string>
     <string name="sector_centre">Centro di salute: tariffe della Sécurité sociale</string>
+    <plurals name="alerts_selected">
+        <item quantity="one">%d avviso selezionato</item>
+        <item quantity="other">%d avvisi selezionati</item>
+    </plurals>
+    <plurals name="delete_alerts_confirm">
+        <item quantity="one">Eliminare %d avviso?</item>
+        <item quantity="other">Eliminare questi %d avvisi?</item>
+    </plurals>
 </resources>

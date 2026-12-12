@@ -162,6 +162,9 @@ You are notified when one of its practitioners has a free slot in that period, a
 when the set of practitioners/days changes. Tapping the notification opens the earliest one in
 Doctolib; "View the alert" opens it. Alerts whose period is over are no longer checked.
 
+To delete alerts, tap "Delete" on one in the home screen, or long press one to select it, tap
+others to add them, and delete them together.
+
 Practitioners are added to an alert by:
 
 - **Search** (above): the practitioners ticked, with the chosen types of appointment. Picking a

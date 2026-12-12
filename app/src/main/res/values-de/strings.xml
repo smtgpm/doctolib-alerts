@@ -220,4 +220,12 @@
     <string name="sector_2_optam">Sektor 2 OPTAM: begrenzte Zusatzhonorare</string>
     <string name="sector_none">Ohne Kassenvertrag: freie Honorare</string>
     <string name="sector_centre">Gesundheitszentrum: Kassentarife</string>
+    <plurals name="alerts_selected">
+        <item quantity="one">%d Alarm ausgewählt</item>
+        <item quantity="other">%d Alarme ausgewählt</item>
+    </plurals>
+    <plurals name="delete_alerts_confirm">
+        <item quantity="one">%d Alarm löschen?</item>
+        <item quantity="other">Diese %d Alarme löschen?</item>
+    </plurals>
 </resources>

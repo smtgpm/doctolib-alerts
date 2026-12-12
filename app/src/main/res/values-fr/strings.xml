@@ -227,4 +227,12 @@
     <string name="sector_2_optam">Secteur 2 OPTAM : dépassements modérés</string>
     <string name="sector_none">Non conventionné : tarifs libres, peu remboursés</string>
     <string name="sector_centre">Centre de santé : tarifs Sécu</string>
+    <plurals name="alerts_selected">
+        <item quantity="one">%d alerte sélectionnée</item>
+        <item quantity="other">%d alertes sélectionnées</item>
+    </plurals>
+    <plurals name="delete_alerts_confirm">
+        <item quantity="one">Supprimer %d alerte ?</item>
+        <item quantity="other">Supprimer ces %d alertes ?</item>
+    </plurals>
 </resources>

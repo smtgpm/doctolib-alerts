@@ -228,4 +228,12 @@
     <string name="sector_2_optam">Sector 2 OPTAM: capped extra fees</string>
     <string name="sector_none">Not contracted: free fees, little reimbursed</string>
     <string name="sector_centre">Health centre: Sécurité sociale rates</string>
+    <plurals name="alerts_selected">
+        <item quantity="one">%d alert selected</item>
+        <item quantity="other">%d alerts selected</item>
+    </plurals>
+    <plurals name="delete_alerts_confirm">
+        <item quantity="one">Delete %d alert?</item>
+        <item quantity="other">Delete these %d alerts?</item>
+    </plurals>
 </resources>
