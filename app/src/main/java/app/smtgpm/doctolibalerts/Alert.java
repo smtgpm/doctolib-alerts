@@ -247,7 +247,15 @@ final class Alert {
         private static final String KEY = "alerts";
         private final SharedPreferences prefs;
 
-        Store(Context context) {
+        // The job and all activities must lock the same store for read-modify-write operations.
+        private static Store instance;
+
+        static synchronized Store getInstance(Context context) {
+            if (instance == null) instance = new Store(context.getApplicationContext());
+            return instance;
+        }
+
+        private Store(Context context) {
             prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             // Watches of the first version (searches by specialty and place) are not kept.
             if (prefs.contains("watches")) prefs.edit().remove("watches").apply();

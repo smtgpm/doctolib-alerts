@@ -54,7 +54,7 @@ public final class AlertActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        store = new Alert.Store(this);
+        store = Alert.Store.getInstance(this);
         alertId = getIntent().getStringExtra(EXTRA_ID);
         Ui.backButton(this);
         ScrollView scroll = new ScrollView(this);
@@ -144,7 +144,7 @@ public final class AlertActivity extends Activity {
         else status = getString(R.string.not_checked_yet);
         check.addView(Ui.hint(this, status), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         check.addView(Ui.small(this, getString(R.string.check), v -> {
-            CheckJobService.runNow(this);
+            if (!CheckJobService.running) CheckJobService.runNow(this);
             Ui.toast(this, getString(R.string.check_started));
         }));
         summary.addView(check);

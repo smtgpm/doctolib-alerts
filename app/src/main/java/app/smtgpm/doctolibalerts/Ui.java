@@ -337,7 +337,7 @@ final class Ui {
                     if (!a.isFinishing()) done.accept(result);
                 });
             } catch (Exception e) {
-                android.util.Log.w("DoctolibAlerts", "Request failed", e);
+                android.util.Log.w("DoctolibAlerts", "Request failed: " + e.getClass().getSimpleName());
                 MAIN.post(() -> {
                     if (!a.isFinishing()) toast(a, DoctolibClient.explain(a, e));
                 });

@@ -32,7 +32,10 @@ public final class CheckJobService extends JobService {
         context.sendBroadcast(new android.content.Intent(MainActivity.ACTION_CHECKED).setPackage(context.getPackageName()));
     }
 
-    private Thread worker;
+    // A new or edited alert may arrive after the current run took its snapshot.
+    // Scheduling and job callbacks all run on the main thread.
+    private static boolean checkAgain;
+    private int activeJob;
     private Checker checker;
 
     /*
@@ -43,7 +46,7 @@ public final class CheckJobService extends JobService {
 
     /** Schedules (or reschedules) the periodic check. */
     static void schedule(Context context) {
-        int minutes = new Alert.Store(context).intervalMinutes();
+        int minutes = Alert.Store.getInstance(context).intervalMinutes();
         JobInfo job = new JobInfo.Builder(PERIODIC_JOB, new ComponentName(context, CheckJobService.class))
                 .setPeriodic(TimeUnit.MINUTES.toMillis(minutes), TimeUnit.MINUTES.toMillis(5))
                 .setPersisted(true)
@@ -53,6 +56,10 @@ public final class CheckJobService extends JobService {
 
     /** One check right away (an expedited job: Android may otherwise wait a while). */
     static void runNow(Context context) {
+        if (running) {
+            checkAgain = true;
+            return;
+        }
         JobInfo.Builder job = new JobInfo.Builder(NOW_JOB, new ComponentName(context, CheckJobService.class));
         if (Build.VERSION.SDK_INT >= 31) job.setExpedited(true);
         else job.setOverrideDeadline(TimeUnit.SECONDS.toMillis(5));
@@ -65,32 +72,43 @@ public final class CheckJobService extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
-        checker = new Checker(this);
+        // Periodic and manual jobs check the same alerts. One run covers both.
+        if (checker != null) {
+            if (params.getJobId() == NOW_JOB) checkAgain = true;
+            return false;
+        }
+        checkAgain = false;
+        Checker run = new Checker(this);
+        checker = run;
+        activeJob = params.getJobId();
         long started = System.currentTimeMillis();
         runStarted = started;
         currentAlert = null;
         running = true;
         broadcast(this);
         boolean manual = params.getJobId() == NOW_JOB;
-        worker = new Thread(() -> {
-            boolean ok = checker.checkAll();
-            if (checker.checked > 0 || !ok || checker.offline) {
+        Thread worker = new Thread(() -> {
+            boolean ok = run.checkAll();
+            if (run.isStopped()) return;
+            if (run.checked > 0 || !ok || run.offline) {
                 History.Entry entry = new History.Entry();
                 entry.time = started;
                 entry.manual = manual;
-                entry.practitioners = checker.checked;
-                entry.slots = checker.slots;
-                entry.failures = checker.failures;
+                entry.practitioners = run.checked;
+                entry.slots = run.slots;
+                entry.failures = run.failures;
                 entry.unreachable = !ok;
-                entry.offline = checker.offline;
+                entry.offline = run.offline;
                 History.add(this, entry);
                 android.util.Log.i("DoctolibAlerts", "Check took " + (System.currentTimeMillis() - started)
                         + " ms for " + entry.practitioners + " practitioners");
             }
-            running = false;
-            currentAlert = null;
-            broadcast(this);
-            jobFinished(params, !ok && params.getJobId() == NOW_JOB);
+            new android.os.Handler(getMainLooper()).post(() -> {
+                if (checker != run) return;
+                clearRun();
+                jobFinished(params, !ok && manual);
+                if (checkAgain) runNow(this);
+            });
         }, "doctolib-check");
         worker.start();
         return true;
@@ -98,8 +116,16 @@ public final class CheckJobService extends JobService {
 
     @Override
     public boolean onStopJob(JobParameters params) {
-        if (checker != null) checker.stop();
-        running = false;
+        if (checker == null || activeJob != params.getJobId()) return false;
+        checker.stop();
+        clearRun();
         return true;
+    }
+
+    private void clearRun() {
+        checker = null;
+        running = false;
+        currentAlert = null;
+        broadcast(this);
     }
 }

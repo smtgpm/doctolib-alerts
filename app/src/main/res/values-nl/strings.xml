@@ -228,4 +228,10 @@
         <item quantity="one">%d melding verwijderen?</item>
         <item quantity="other">Deze %d meldingen verwijderen?</item>
     </plurals>
+
+    <string name="privacy">Privacy</string>
+    <string name="privacy_info">Doctolib assistant is open source. We verzamelen geen gegevens. Meldingen en geschiedenis blijven op dit apparaat. De assistent heeft geen internetmachtiging. Doctolib voert zoekopdrachten en beschikbaarheidscontroles uit. Android-machtigingen zijn er voor meldingen, het hervatten van controles na een herstart en het aanvragen van een uitzondering op batterijoptimalisatie.</string>
+    <string name="source_code">Bekijk de broncode op GitHub ↗</string>
+    <string name="recent_searches">Recente zoekopdrachten</string>
+    <string name="clear_searches">Recente zoekopdrachten wissen</string>
 </resources>

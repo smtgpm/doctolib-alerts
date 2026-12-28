@@ -55,20 +55,28 @@ final class History {
     }
 
     static synchronized void add(Context context, Entry entry) {
+        SharedPreferences storage = prefs(context);
+        storage.edit().putString(KEY, prepend(storage.getString(KEY, ""), entry)).apply();
+    }
+
+    static String prepend(String old, Entry entry) {
         List<String> lines = new ArrayList<>();
         lines.add(entry.encode());
-        String old = prefs(context).getString(KEY, "");
         for (String line : old.split("\n")) {
             if (lines.size() >= MAX) break;
             if (!line.isEmpty()) lines.add(line);
         }
-        prefs(context).edit().putString(KEY, String.join("\n", lines)).apply();
+        return String.join("\n", lines);
     }
 
     /** Newest first. */
     static List<Entry> load(Context context) {
+        return parse(prefs(context).getString(KEY, ""));
+    }
+
+    static List<Entry> parse(String text) {
         List<Entry> list = new ArrayList<>();
-        for (String line : prefs(context).getString(KEY, "").split("\n")) {
+        for (String line : text.split("\n")) {
             Entry e = line.isEmpty() ? null : Entry.decode(line);
             if (e != null) list.add(e);
         }

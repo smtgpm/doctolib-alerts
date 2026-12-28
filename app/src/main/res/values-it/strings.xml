@@ -235,4 +235,10 @@
         <item quantity="one">Eliminare %d avviso?</item>
         <item quantity="other">Eliminare questi %d avvisi?</item>
     </plurals>
+
+    <string name="privacy">Privacy</string>
+    <string name="privacy_info">Doctolib assistant è open source. Non raccogliamo dati. Avvisi e cronologia restano sul dispositivo. L’assistente non ha il permesso di accedere a Internet. Doctolib esegue le ricerche e verifica le disponibilità. Le autorizzazioni Android riguardano le notifiche, la ripresa dei controlli dopo il riavvio e la richiesta di esenzione dall’ottimizzazione della batteria.</string>
+    <string name="source_code">Codice sorgente su GitHub ↗</string>
+    <string name="recent_searches">Ricerche recenti</string>
+    <string name="clear_searches">Cancella ricerche recenti</string>
 </resources>

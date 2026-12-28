@@ -236,4 +236,10 @@
         <item quantity="one">Delete %d alert?</item>
         <item quantity="other">Delete these %d alerts?</item>
     </plurals>
+
+    <string name="privacy">Privacy</string>
+    <string name="privacy_info">Doctolib assistant is open source. We collect no data. Alerts and history stay on this device. The assistant has no Internet permission. Doctolib handles searches and availability checks. Android permissions cover notifications, resuming checks after restart and requesting a battery optimisation exemption.</string>
+    <string name="source_code">View source on GitHub ↗</string>
+    <string name="recent_searches">Recent searches</string>
+    <string name="clear_searches">Clear recent searches</string>
 </resources>

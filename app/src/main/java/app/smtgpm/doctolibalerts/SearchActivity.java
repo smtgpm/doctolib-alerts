@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.os.Looper;
 import android.graphics.drawable.ClipDrawable;
 import android.graphics.drawable.Drawable;
@@ -37,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -123,6 +125,7 @@ public final class SearchActivity extends Activity {
      * Motives bookable online of each profile read, by profile and practice; kept while the
      * screen is open, so a new address does not read the same practitioners again.
      */
+    private static final MotiveCache recentProfiles = new MotiveCache();
     private final Map<String, List<DoctolibApi.Motive>> profiles = new HashMap<>();
     /** Profiles read at the same time: Doctolib's own search page loads its 20 results at once. */
     private static final int PARALLEL_PROFILES = 4;
@@ -155,7 +158,7 @@ public final class SearchActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        store = new Alert.Store(this);
+        store = Alert.Store.getInstance(this);
         site = Country.current(this);
         alertId = getIntent().getStringExtra(AlertActivity.EXTRA_ID);
         Alert alert = alertId == null ? null : store.get(alertId);
@@ -168,6 +171,7 @@ public final class SearchActivity extends Activity {
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         buildUi();
+        suggestWhat("");
         what.requestFocus();
     }
 
@@ -182,6 +186,7 @@ public final class SearchActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        main.removeCallbacksAndMessages(null);
         slotPool.shutdownNow();
         doctolib.execute(() -> {
             if (client != null) client.close();
@@ -209,6 +214,7 @@ public final class SearchActivity extends Activity {
             resultsSection.setVisibility(View.GONE);
             updateAddButton();
             focus(what);
+            suggestWhat(what.getText().toString().trim());
         });
         whereSection = Ui.column(this);
         whereSection.setVisibility(View.GONE);
@@ -456,15 +462,15 @@ public final class SearchActivity extends Activity {
             try {
                 T result = call.call(client());
                 main.post(() -> {
-                    if (id != generation || isFinishing()) return;
+                    if (id != generation || isFinishing() || isDestroyed()) return;
                     requestRunning = false;
                     updateLoading();
                     done.accept(result);
                 });
             } catch (Exception e) {
-                Log.w("DoctolibAlerts", "Request failed", e);
+                Log.w("DoctolibAlerts", "Request failed: " + e.getClass().getSimpleName());
                 main.post(() -> {
-                    if (id != generation || isFinishing()) return;
+                    if (id != generation || isFinishing() || isDestroyed()) return;
                     requestRunning = false;
                     updateLoading();
                     status.setText("⚠ " + DoctolibClient.explain(this, e));
@@ -479,24 +485,40 @@ public final class SearchActivity extends Activity {
             ++generation;
             requestRunning = false;
             updateLoading();
-            setSuggestions(whatSuggestions, new ArrayList<>());
-            whatStatus.setText(R.string.what_status_initial);
+            List<DoctolibApi.Suggestion> recent = query.isEmpty()
+                    ? RecentSearches.read(getSharedPreferences("settings", MODE_PRIVATE)
+                            .getString("recentSearches_" + site, "[]")) : new ArrayList<>();
+            whatStatus.setText(recent.isEmpty() ? R.string.what_status_initial : R.string.recent_searches);
+            showSuggestions(recent, true);
             return;
         }
         whatStatus.setText(R.string.searching_suggestions);
         request(whatStatus, client -> DoctolibApi.autocomplete(client, query), list -> {
             whatStatus.setText(list.isEmpty() ? getString(R.string.no_suggestion, query)
                     : getString(R.string.suggestions_hint));
-            List<View> rows = new ArrayList<>();
-            for (DoctolibApi.Suggestion s : list) {
-                rows.add(suggestionRow(s.name, s.slug == null ? s.detail
-                        : getString(s.specialty ? R.string.suggestion_specialty : R.string.suggestion_search), v -> {
-                    if (s.slug != null) chooseSpecialty(s);
-                    else choosePractitioner(s);
-                }));
-            }
-            setSuggestions(whatSuggestions, rows);
+            showSuggestions(list, false);
         });
+    }
+
+    private void showSuggestions(List<DoctolibApi.Suggestion> list, boolean recent) {
+        List<View> rows = new ArrayList<>();
+        android.content.SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        String key = "recentSearches_" + site;
+        for (DoctolibApi.Suggestion s : list) {
+            rows.add(suggestionRow((recent ? "🕘 " : "") + s.name, s.slug == null ? s.detail
+                    : getString(s.specialty ? R.string.suggestion_specialty : R.string.suggestion_search), v -> {
+                prefs.edit().putString(key, RecentSearches.remember(prefs.getString(key, "[]"), s)).apply();
+                if (s.slug != null) chooseSpecialty(s);
+                else choosePractitioner(s);
+            }));
+        }
+        if (recent && !rows.isEmpty()) {
+            rows.add(Ui.small(this, getString(R.string.clear_searches), v -> {
+                prefs.edit().remove(key).apply();
+                suggestWhat("");
+            }));
+        }
+        setSuggestions(whatSuggestions, rows);
     }
 
     private void chooseSpecialty(DoctolibApi.Suggestion s) {
@@ -907,7 +929,7 @@ public final class SearchActivity extends Activity {
                     weeks.put(key, DoctolibApi.week(client(), m.id, m.agendaIds, m.practiceIds, m.telehealth, from));
                 }
             } catch (Exception e) {
-                Log.w("DoctolibAlerts", "Slots of " + hcp.name + " failed: " + e.getMessage());
+                Log.w("DoctolibAlerts", "Slots failed: " + e.getClass().getSimpleName());
                 weeksFailed.add(key);
             } finally {
                 weeksLoading.remove(key);
@@ -952,13 +974,13 @@ public final class SearchActivity extends Activity {
 
     /** New slots came in: the slot areas are filled again (all cards when sorted by slot), once for a burst. */
     private void slotsChanged() {
-        if (isFinishing()) return;
+        if (isFinishing() || isDestroyed()) return;
         updateLoading();
         if (slotsRefreshPending) return;
         slotsRefreshPending = true;
         main.postDelayed(() -> {
             slotsRefreshPending = false;
-            if (isFinishing()) return;
+            if (isFinishing() || isDestroyed()) return;
             if (sortBySlot) {
                 showResults();
                 return;
@@ -1129,13 +1151,26 @@ public final class SearchActivity extends Activity {
 
     /**
      * Reads the profiles of the loaded results not read yet: Doctolib's search gives one motive
-     * per practitioner, the profile gives all those bookable online. One request per result.
+     * per practitioner, the profile gives all those bookable online. One request per distinct profile.
      */
     private void readProfiles(Runnable done) {
         afterProfiles.add(done);
         if (readingProfiles) return;
-        List<DoctolibApi.Hcp> missing = new ArrayList<>();
-        for (DoctolibApi.Hcp hcp : loaded) if (!tooFar(hcp) && !profiles.containsKey(profileKey(hcp))) missing.add(hcp);
+        Map<String, Map<String, DoctolibApi.ProfileLink>> missing = new LinkedHashMap<>();
+        long now = SystemClock.elapsedRealtime();
+        for (DoctolibApi.Hcp hcp : loaded) {
+            if (tooFar(hcp)) continue;
+            String key = profileKey(hcp);
+            if (profiles.containsKey(key)) continue;
+            List<DoctolibApi.Motive> cached = recentProfiles.get(key, now);
+            if (cached != null) {
+                profiles.put(key, cached);
+                continue;
+            }
+            DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.site, hcp.link,
+                    hcp.practiceId == 0 ? null : hcp.practiceId);
+            if (link != null) missing.computeIfAbsent(link.slug, ignored -> new LinkedHashMap<>()).put(key, link);
+        }
         if (missing.isEmpty()) {
             profilesRead();
             return;
@@ -1145,6 +1180,7 @@ public final class SearchActivity extends Activity {
         motiveButton.setEnabled(false);
         more.setEnabled(false);
         showProfileProgress(0, missing.size());
+        boolean hasCachedResults = loaded.stream().anyMatch(h -> !tooFar(h) && profiles.containsKey(profileKey(h)));
         doctolib.execute(() -> {
             Map<String, List<DoctolibApi.Motive>> read = new ConcurrentHashMap<>();
             AtomicReference<Exception> failure = new AtomicReference<>();
@@ -1152,34 +1188,36 @@ public final class SearchActivity extends Activity {
             ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_PROFILES);
             try {
                 DoctolibClient c = client();
-                for (DoctolibApi.Hcp hcp : missing) {
+                missing.forEach((slug, practices) -> {
                     pool.execute(() -> {
-                        List<DoctolibApi.Motive> motives = new ArrayList<>();
+                        if (isFinishing() || isDestroyed() || Thread.currentThread().isInterrupted()) return;
                         try {
-                            if (!isFinishing()) {
-                                DoctolibApi.ProfileLink link = DoctolibApi.profile(hcp.site, hcp.link, hcp.practiceId == 0 ? null : hcp.practiceId);
-                                if (link != null) motives = DoctolibApi.practitioner(c, link).motives;
+                            org.json.JSONObject data = DoctolibApi.profileData(c, slug);
+                            for (Map.Entry<String, DoctolibApi.ProfileLink> practice : practices.entrySet()) {
+                                read.put(practice.getKey(), DoctolibApi.parsePractitioner(data, practice.getValue()).motives);
                             }
                         } catch (Exception e) {
-                            Log.w("DoctolibAlerts", "Profile of " + hcp.name + " failed: " + e.getMessage());
+                            Log.w("DoctolibAlerts", "Profile failed: " + e.getClass().getSimpleName());
                             failure.set(e);
                         }
-                        read.put(profileKey(hcp), motives);
                         int n = count.incrementAndGet();
                         main.post(() -> showProfileProgress(n, missing.size()));
                     });
-                }
+                });
                 pool.shutdown();
-                pool.awaitTermination(3, TimeUnit.MINUTES);
+                if (!pool.awaitTermination(3, TimeUnit.MINUTES)) {
+                    pool.shutdownNow();
+                    failure.set(new java.io.IOException("Timeout"));
+                }
             } catch (Exception e) {
                 failure.compareAndSet(null, e);
                 pool.shutdownNow();
             }
             // Every profile failed: Doctolib is not reachable, say so rather than show no motive.
-            boolean failed = failure.get() != null && read.values().stream().allMatch(List::isEmpty);
+            boolean failed = failure.get() != null && read.isEmpty() && !hasCachedResults;
             Exception error = failure.get();
             main.post(() -> {
-                if (isFinishing()) return;
+                if (isFinishing() || isDestroyed()) return;
                 readingProfiles = false;
                 updateLoading();
                 motiveFill.setLevel(0);
@@ -1192,13 +1230,15 @@ public final class SearchActivity extends Activity {
                     return;
                 }
                 profiles.putAll(read);
+                long completed = SystemClock.elapsedRealtime();
+                read.forEach((key, motives) -> recentProfiles.put(key, motives, completed));
                 profilesRead();
             });
         });
     }
 
     private static String profileKey(DoctolibApi.Hcp hcp) {
-        return hcp.link + "#" + hcp.practiceId;
+        return hcp.site + "#" + hcp.link + "#" + hcp.practiceId;
     }
 
     private void profilesRead() {

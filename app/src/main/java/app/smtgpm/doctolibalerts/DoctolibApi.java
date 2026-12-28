@@ -120,9 +120,17 @@ final class DoctolibApi {
     /** The visit motives that can be booked online, with their agendas and practices. */
     static Practitioner practitioner(DoctolibClient client, ProfileLink link)
             throws IOException, JSONException {
+        return parsePractitioner(profileData(client, link.slug), link);
+    }
+
+    // The response covers every practice of this profile. Filter agendas separately per result.
+    static JSONObject profileData(DoctolibClient client, String slug) throws IOException, JSONException {
         String path = "/online_booking/api/slot_selection_funnel/v1/info.json?profile_slug="
-                + Uri.encode(link.slug) + "&locale=" + client.site;
-        JSONObject data = new JSONObject(client.get(path).body).getJSONObject("data");
+                + Uri.encode(slug) + "&locale=" + client.site;
+        return new JSONObject(client.get(path).body).getJSONObject("data");
+    }
+
+    static Practitioner parsePractitioner(JSONObject data, ProfileLink link) throws JSONException {
         Practitioner p = new Practitioner();
         JSONObject profile = data.getJSONObject("profile");
         p.name = profile.optString("name_with_title", link.slug);
@@ -199,7 +207,10 @@ final class DoctolibApi {
                 + "&visit_motive_id=" + visitMotiveId
                 + "&agenda_ids=" + join(agendaIds)
                 + "&practice_ids=" + join(practiceIds);
-        JSONObject o = new JSONObject(client.get(path).body);
+        return parseWeek(new JSONObject(client.get(path).body), from);
+    }
+
+    static Week parseWeek(JSONObject o, OffsetDateTime from) throws JSONException {
         Week week = new Week(from);
         JSONArray days = o.optJSONArray("availabilities");
         for (int i = 0; days != null && i < days.length(); i++) {
