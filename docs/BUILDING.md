@@ -16,7 +16,17 @@ lower case).
 
 ## Releases
 
-Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: it builds the APK with version X.Y.Z,
-signs it and publishes it as a GitHub release. It needs the repository secret
+A merge or direct push to `main` that changes app code, resources or Gradle files
+automatically publishes a signed APK. Documentation, tests and workflow changes alone
+do not trigger a release. The workflow runs unit tests and verifies the signing certificate
+before publishing the APK and tagging the exact commit it built.
+
+The highest stable tag is the starting point. Since that tag, a breaking change
+(`feat!:` or `BREAKING CHANGE:`) bumps the major version, a `feat:` or `feat(scope):`
+bumps the minor version, and other changes bump the patch version. For squash merges,
+use the appropriate prefix in the squash commit title.
+
+You can still push a `vX.Y.Z` tag manually to choose a version.
+The workflow needs the repository secret
 `ALERTS_KEYSTORE_BASE64` (`base64 -w0 alerts.keystore`), and `ALERTS_KEYSTORE_PASSWORD`,
 `ALERTS_KEY_ALIAS`, `ALERTS_KEY_PASSWORD` when they differ from the defaults.

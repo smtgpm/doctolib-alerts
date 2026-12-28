@@ -1,16 +1,51 @@
 name: Release
 
-# Push a tag such as v0.2.0 to build the signed APK and publish it as a GitHub release.
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths:
+      - "app/src/main/**"
+      - "app/build.gradle.kts"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "gradle/**"
+      - "gradlew"
+    tags: ["v*"]
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            tag="$GITHUB_REF_NAME"
+          else
+            tag=$(python3 .github/next-version.py)
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     name: Build and publish the APK
     runs-on: ubuntu-latest
     steps:
@@ -48,18 +83,19 @@ jobs:
           KEY_ALIAS: ${{ secrets.ALERTS_KEY_ALIAS || 'alerts' }}
           KEY_PASSWORD: ${{ secrets.ALERTS_KEY_PASSWORD || 'morphe' }}
         run: |
-          ./gradlew :app:assembleRelease --no-daemon \
-            -PappVersion="${GITHUB_REF_NAME#v}" \
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon \
+            -PappVersion="${TAG#v}" \
             -PalertsKeystorePassword="$STORE_PASSWORD" \
             -PalertsKeyAlias="$KEY_ALIAS" \
             -PalertsKeyPassword="$KEY_PASSWORD"
-          cp app/build/outputs/apk/release/app-release.apk "doctolib-alerts-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "doctolib-alerts-${TAG}.apk"
 
       # The default "allowedCertificates" of the Availability service patch.
       - name: Check the signing certificate
         run: |
+          set -o pipefail
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs "doctolib-alerts-${GITHUB_REF_NAME}.apk" | tee certs.txt | grep SHA-256
+          "$APKSIGNER" verify --print-certs "doctolib-alerts-${TAG}.apk" | tee certs.txt | grep SHA-256
           grep -q 1632e84510592bb7d404ad26305d7c1529477b7d2a2e91b6538785720dc4dcfe certs.txt \
             || { echo "::error::The APK is not signed with the certificate the patch expects."; exit 1; }
 
@@ -67,5 +103,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "doctolib-alerts-${GITHUB_REF_NAME}.apk" \
-            --title "$GITHUB_REF_NAME" --generate-notes
+          gh release create "$TAG" "doctolib-alerts-${TAG}.apk" \
+            --target "$GITHUB_SHA" --title "$TAG" --generate-notes
