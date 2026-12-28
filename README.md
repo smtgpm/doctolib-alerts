@@ -31,7 +31,7 @@ Install both apps in the same Android profile.
 
 1. Install [Morphe Manager](https://morphe.software) and [add the patch source](https://morphe.software/add-source?github=smtgpm/morphe-patches-smtgpm).
    To add it manually, paste `https://github.com/smtgpm/morphe-patches-smtgpm` into Manager.
-2. Download the [Doctolib 5.21.0 APKM bundle](https://www.apkmirror.com/apk/doctolib/doctolib-prise-de-rendez-vous-en-ligne/doctolib-your-health-partner-5-21-0-release/) from APKMirror.
+2. Find **Doctolib** in the [supported apps table](https://github.com/smtgpm/morphe-patches-smtgpm#-patched-apps) and follow its APKMirror link to download the recommended APKM bundle.
 3. In Manager, select the `.apkm` from storage and patch it with the defaults.
    Keep **Allow Doctolib assistant** on and **Log network requests** off to keep health data out of logs.
    Enable **Expert mode** if you need to select a disabled patch.
