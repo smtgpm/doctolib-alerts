@@ -64,7 +64,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        store = new Alert.Store(this);
+        store = Alert.Store.getInstance(this);
         Notifier.createChannel(this);
         CheckJobService.schedule(this);
         buildUi();
@@ -100,11 +100,8 @@ public final class MainActivity extends Activity {
     }
 
     static void registerChecked(Activity a, BroadcastReceiver receiver) {
-        if (Build.VERSION.SDK_INT >= 33) {
-            a.registerReceiver(receiver, new IntentFilter(ACTION_CHECKED), Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            a.registerReceiver(receiver, new IntentFilter(ACTION_CHECKED));
-        }
+        int flags = Build.VERSION.SDK_INT >= 33 ? Context.RECEIVER_NOT_EXPORTED : 0;
+        a.registerReceiver(receiver, new IntentFilter(ACTION_CHECKED), flags);
     }
 
     // region UI
@@ -199,6 +196,17 @@ public final class MainActivity extends Activity {
         settings.addView(historyRow);
         settings.addView(Ui.hint(this, getString(R.string.settings_hint)));
         body.addView(settings);
+
+        body.addView(Ui.section(this, getString(R.string.privacy)));
+        body.addView(Ui.hint(this, getString(R.string.privacy_info)));
+        body.addView(Ui.small(this, getString(R.string.source_code), v -> {
+            String url = "https://github.com/smtgpm/doctolib-alerts";
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (android.content.ActivityNotFoundException e) {
+                Ui.toast(this, url);
+            }
+        }));
 
         setContentView(scroll);
     }

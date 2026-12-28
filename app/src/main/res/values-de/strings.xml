@@ -228,4 +228,10 @@
         <item quantity="one">%d Alarm löschen?</item>
         <item quantity="other">Diese %d Alarme löschen?</item>
     </plurals>
+
+    <string name="privacy">Datenschutz</string>
+    <string name="privacy_info">Doctolib assistant ist quelloffen. Wir erheben keine Daten. Benachrichtigungen und Verlauf bleiben auf diesem Gerät. Der Assistent hat keine Internetberechtigung. Doctolib führt die Suche und die Terminprüfungen durch. Android-Berechtigungen betreffen Benachrichtigungen, die Fortsetzung der Prüfungen nach einem Neustart und die Anfrage einer Ausnahme von der Akkuoptimierung.</string>
+    <string name="source_code">Quellcode auf GitHub ↗</string>
+    <string name="recent_searches">Letzte Suchanfragen</string>
+    <string name="clear_searches">Letzte Suchanfragen löschen</string>
 </resources>

@@ -59,11 +59,15 @@ final class Checker {
 
     Checker(Context context) {
         this.context = context.getApplicationContext();
-        this.store = new Alert.Store(context);
+        this.store = Alert.Store.getInstance(context);
     }
 
     void stop() {
         stopped = true;
+    }
+
+    boolean isStopped() {
+        return stopped;
     }
 
     /** Runs all enabled alerts; returns false if Doctolib could not be reached. */
@@ -90,7 +94,7 @@ final class Checker {
             for (Alert alert : alerts) {
                 if (stopped) break;
                 check(clients, alert);
-                if (offline) break;
+                if (offline || stopped) break;
                 store.saveResults(alert);
                 // The home screen shows each alert as soon as it is checked.
                 CheckJobService.broadcast(context);
@@ -99,7 +103,7 @@ final class Checker {
             if (checked > failures || setupProblem != null) Notifier.setupProblem(context, setupProblem);
             return true;
         } catch (Exception e) {
-            Log.w(TAG, "Check failed", e);
+            Log.w(TAG, "Check failed: " + e.getClass().getSimpleName());
             return false;
         } finally {
             for (DoctolibClient client : clients.values()) client.close();
@@ -145,23 +149,24 @@ final class Checker {
                 if (slot != null && slot.isBefore(end)) found.add(new Found(p, slot));
             } catch (Exception e) {
                 if (isOffline(e)) {
-                    Log.i(TAG, "No network, check stopped: " + e.getMessage());
+                    Log.i(TAG, "No network, check stopped");
                     offline = true;
                     checked = 0;
                     return;
                 }
                 // One practitioner failing must not hide the others.
-                Log.w(TAG, "Availabilities of " + p.name + " failed: " + e.getMessage());
+                Log.w(TAG, "Availability check failed: " + e.getClass().getSimpleName());
                 p.lastError = DoctolibClient.explain(context, e);
                 if (DoctolibClient.isSetupError(e)) setupProblem = p.lastError;
                 failures++;
                 this.failures++;
             }
-            Log.i(TAG, "Checked " + p.name + " in " + (System.currentTimeMillis() - p.lastCheck) + " ms");
+            if (stopped) return;
             CheckJobService.currentDone++;
             CheckJobService.broadcast(context);
             Thread.sleep(PAUSE_MS);
         }
+        if (stopped) return;
         slots += found.size();
         found.sort(Comparator.comparing(f -> f.slot));
         alert.lastCheck = System.currentTimeMillis();

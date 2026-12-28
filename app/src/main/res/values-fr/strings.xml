@@ -135,7 +135,7 @@
     <string name="period_before">Créneau d\'ici le %1$s inclus</string>
     <string name="period_between">Créneau entre le %1$s et le %2$s inclus</string>
     <plurals name="period_days">
-        <item quantity="one">Créneau dans les prochaines 24 h</item>
+        <item quantity="one">Créneau sous %d jour</item>
         <item quantity="many">Créneau dans les %d prochains jours</item>
         <item quantity="other">Créneau dans les %d prochains jours</item>
     </plurals>
@@ -235,4 +235,10 @@
         <item quantity="one">Supprimer %d alerte ?</item>
         <item quantity="other">Supprimer ces %d alertes ?</item>
     </plurals>
+
+    <string name="privacy">Confidentialité</string>
+    <string name="privacy_info">L’assistant est open source et ne collecte aucune donnée. Vos alertes et historiques restent sur ce téléphone. Sans permission Internet, l’assistant passe par Doctolib pour les recherches et les créneaux. Ses trois autorisations servent aux notifications, à la reprise après redémarrage et aux réglages de batterie.</string>
+    <string name="source_code">Voir le code sur GitHub ↗</string>
+    <string name="recent_searches">Recherches récentes</string>
+    <string name="clear_searches">Effacer les recherches récentes</string>
 </resources>
