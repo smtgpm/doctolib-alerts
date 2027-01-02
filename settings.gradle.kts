@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "doctolib-alerts"
+rootProject.name = "doctolib-assistant"
 include(":app")

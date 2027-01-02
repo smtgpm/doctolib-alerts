@@ -7,8 +7,8 @@
 Looking for a **first physiotherapy session within 2 km**? Pick the appointment types you need,
 sort by the next free slot, or get an alert when a time opens up. You book in Doctolib.
 
-[Download the APK](https://github.com/smtgpm/doctolib-alerts/releases/latest) ·
-[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/smtgpm/doctolib-alerts)
+[Download the APK](https://github.com/smtgpm/doctolib-assistant/releases/latest) ·
+[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/smtgpm/doctolib-assistant)
 
 <p>
   <img src="docs/screenshots/types.png" alt="Search by type of appointment, within 2 km" width="250">
@@ -42,11 +42,11 @@ To update **Doctolib**, patch the new version with the same Morphe signing key a
 
 ### 2. Install Doctolib assistant
 
-Open the [latest APK](https://github.com/smtgpm/doctolib-alerts/releases/latest) on your phone.
+Open the [latest APK](https://github.com/smtgpm/doctolib-assistant/releases/latest) on your phone.
 
 **Recommended for updates · [Obtainium](https://obtainium.imranr.dev).** The assistant has no Internet
-permission, so it can’t check GitHub for updates. [Add the assistant to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/smtgpm/doctolib-alerts)
-or paste `https://github.com/smtgpm/doctolib-alerts` into **Add app**.
+permission, so it can’t check GitHub for updates. [Add the assistant to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/smtgpm/doctolib-assistant)
+or paste `https://github.com/smtgpm/doctolib-assistant` into **Add app**.
 You can also install each new release APK over the previous one to keep your alerts.
 
 ### 3. Enable alerts

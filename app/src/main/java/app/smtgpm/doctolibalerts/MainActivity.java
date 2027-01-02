@@ -200,7 +200,7 @@ public final class MainActivity extends Activity {
         body.addView(Ui.section(this, getString(R.string.privacy)));
         body.addView(Ui.hint(this, getString(R.string.privacy_info)));
         body.addView(Ui.small(this, getString(R.string.source_code), v -> {
-            String url = "https://github.com/smtgpm/doctolib-alerts";
+            String url = "https://github.com/smtgpm/doctolib-assistant";
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (android.content.ActivityNotFoundException e) {
